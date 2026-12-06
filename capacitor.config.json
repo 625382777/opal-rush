@@ -1,0 +1,14 @@
+{
+  "appId": "com.luckstone.opalrush",
+  "appName": "Opal Rush",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b0e17"
+    }
+  }
+}

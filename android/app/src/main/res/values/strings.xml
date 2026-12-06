@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Opal Rush</string>
+    <string name="title_activity_main">Opal Rush</string>
+    <string name="package_name">com.luckstone.opalrush</string>
+    <string name="custom_url_scheme">com.luckstone.opalrush</string>
+</resources>

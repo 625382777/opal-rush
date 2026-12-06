@@ -1,0 +1,79 @@
+name: Build & Publish iOS to App Store Connect
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_app_store:
+        description: "Upload signed IPA to App Store Connect / TestFlight?"
+        type: boolean
+        default: true
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    env:
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+      BUNDLE_ID: com.luckstone.opalrush
+      XCODE_PROJECT: ios/App/App.xcodeproj
+      XCODE_SCHEME: App
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies, build web & sync Capacitor iOS
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Increment iOS build number
+        run: |
+          NEW_BUILD=${{ github.run_number }}
+          echo "Setting CURRENT_PROJECT_VERSION=$NEW_BUILD"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*/CURRENT_PROJECT_VERSION = $NEW_BUILD/g" "$XCODE_PROJECT/project.pbxproj"
+
+      - name: Install Codemagic CLI tools
+        run: python3 -m pip install --upgrade codemagic-cli-tools
+
+      - name: Initialize keychain & fetch App Store signing files
+        run: |
+          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+            echo "No CERTIFICATE_PRIVATE_KEY secret set; generating ephemeral RSA 2048 key for signing..."
+            CERT_KEY=$(openssl genrsa 2048 2>/dev/null)
+            echo "CERTIFICATE_PRIVATE_KEY<<EOF" >> $GITHUB_ENV
+            echo "$CERT_KEY" >> $GITHUB_ENV
+            echo "EOF" >> $GITHUB_ENV
+            export CERTIFICATE_PRIVATE_KEY="$CERT_KEY"
+          fi
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles --project "$XCODE_PROJECT"
+
+      - name: Build signed IPA (Capacitor SPM)
+        run: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+
+      - name: Publish IPA to App Store Connect
+        if: ${{ inputs.upload_to_app_store }}
+        run: |
+          app-store-connect publish \
+            --path "build/ios/ipa/*.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opal-rush-ios-ipa
+          path: build/ios/ipa/*.ipa
+          retention-days: 14

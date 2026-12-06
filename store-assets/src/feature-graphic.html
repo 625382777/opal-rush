@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #05070d; }
+  .stage {
+    width: 1024px; height: 500px; overflow: hidden;
+    background: radial-gradient(circle at 72% 45%, #2a1f4d 0%, #0d1222 55%, #05070d 100%);
+    font-family: 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif;
+    position: relative;
+  }
+  .glow {
+    position: absolute; right: 60px; top: 30px; width: 440px; height: 440px; border-radius: 50%;
+    background: conic-gradient(from 30deg, #00f5d4, #38bdf8, #a855f7, #ff2a85, #ffb703, #00f5d4);
+    filter: blur(60px); opacity: 0.45;
+  }
+  .gem { position: absolute; right: -20px; top: -110px; width: 720px; height: 720px; }
+  .text { position: absolute; left: 64px; top: 92px; width: 520px; color: #f8fafc; }
+  .title {
+    font-size: 78px; font-weight: 900; letter-spacing: 1px; line-height: 1;
+    background: linear-gradient(90deg, #2dd4bf, #a855f7, #fb7185, #fde047);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sub { font-size: 30px; font-weight: 800; margin-top: 14px; color: #fde68a; letter-spacing: 3px; }
+  .tags { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .tag {
+    font-size: 20px; font-weight: 700; padding: 9px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(253,224,71,0.55); color: #f1f5f9;
+  }
+</style>
+</head>
+<body>
+ <div class="stage">
+  <div class="glow"></div>
+  <img class="gem" src="icon-foreground.svg" />
+  <div class="text">
+    <div class="title">OPAL RUSH</div>
+    <div class="sub">CUT • APPRAISE • AUCTION</div>
+    <div class="tags">
+      <span class="tag">💎 Black Opals</span>
+      <span class="tag">🔮 Crystal Geodes</span>
+      <span class="tag">🔨 Live Bidding</span>
+      <span class="tag">🚫 No Ads</span>
+    </div>
+  </div>
+ </div>
+</body>
+</html>

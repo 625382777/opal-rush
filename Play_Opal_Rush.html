@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover'/>
+<title>Opal Rush: Cut & Appraise</title>
+<style>:root {
+  --bg-deep: #070a12;
+  --bg-panel: #111726;
+  --bg-card: #182033;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --gold: #fbbf24;
+  --gold-bright: #fde047;
+  --opal-cyan: #2dd4bf;
+  --opal-pink: #f43f5e;
+  --opal-violet: #a855f7;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --success: #34d399;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 15%, #172038 0%, #05070d 80%);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+
+#app {
+  width: 100%;
+  height: 100dvh;
+  max-width: 470px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-deep);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 255, 255, 0.15);
+  position: relative;
+}
+
+/* Top HUD */
+.hud-bar {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  background: linear-gradient(180deg, #131b2e 0%, #0b0f1b 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  background: linear-gradient(90deg, #2dd4bf, #a855f7, #fb7185, #fde047);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.6px;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cash-pill {
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: var(--gold-bright);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.icon-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pro-chip {
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  border: none;
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pro-chip.owned {
+  background: linear-gradient(135deg, #059669, #0d9488);
+}
+
+/* Status Strip */
+.sub-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  background: #0d1322;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Main Scrollable Content */
+.screen-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Zone Selector */
+.zone-strip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.zone-pill {
+  flex: 0 0 auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 7px 11px;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zone-pill.active {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.2), rgba(168, 85, 247, 0.25));
+  border-color: var(--opal-cyan);
+}
+
+.zone-pill.locked {
+  opacity: 0.72;
+}
+
+/* Canvas Workbench Box */
+.canvas-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  touch-action: none;
+}
+
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas-overlay-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.overlay-tag {
+  background: rgba(9, 13, 22, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Boulder Selection Cards */
+.boulder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.boulder-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 9px 7px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.boulder-card.selected {
+  border-color: var(--gold);
+  background: rgba(251, 191, 36, 0.1);
+  transform: translateY(-2px);
+}
+
+.boulder-card.walked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.rock-emoji {
+  font-size: 24px;
+  margin-bottom: 3px;
+}
+
+.rock-weight {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rock-price {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  margin-top: 2px;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  border: none;
+  border-radius: 11px;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #243049;
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #090d16;
+}
+
+.btn-opal {
+  background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899);
+  color: #ffffff;
+}
+
+.btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+}
+
+/* Live Bidders Box */
+.bidders-box {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(17, 23, 38, 0.95));
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bidder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(15, 23, 42, 0.75);
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bidder-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bidder-avatar {
+  font-size: 22px;
+}
+
+.bidder-quote {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Official Appraisal Certificate */
+.cert-card {
+  background: linear-gradient(160deg, #1a1f33 0%, #0e1320 100%);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed rgba(251, 191, 36, 0.35);
+  padding-bottom: 6px;
+}
+
+.cert-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.grade-stamp {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.grade-SSS {
+  background: linear-gradient(135deg, #ff0055, #ffbe0b, #00f5d4);
+  color: #090d16;
+}
+.grade-S {
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  color: #fff;
+}
+.grade-A {
+  background: #0ea5e9;
+  color: #fff;
+}
+.grade-B {
+  background: #10b981;
+  color: #fff;
+}
+.grade-C,
+.grade-DUD {
+  background: #475569;
+  color: #e2e8f0;
+}
+
+.cert-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  font-size: 12px;
+}
+
+.metric-item {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.mount-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.mount-option {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.mount-option.active {
+  border-color: var(--opal-cyan);
+  background: rgba(45, 212, 191, 0.12);
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2dd4bf, #a855f7, #fde047);
+  transition: width 0.1s linear;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #0c111e;
+  border-top: 1px solid var(--border-subtle);
+  padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 4px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.nav-btn.active {
+  color: var(--opal-cyan);
+  background: rgba(45, 212, 191, 0.09);
+}
+
+/* Toast Banner */
+.toast-banner {
+  position: absolute;
+  top: 68px;
+  left: 14px;
+  right: 14px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1.5px solid var(--gold);
+  color: #fff;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  z-index: 40;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal Paywall */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 50;
+}
+
+.modal-sheet {
+  background: linear-gradient(165deg, #1c243b 0%, #0d1220 100%);
+  border: 1.5px solid rgba(168, 85, 247, 0.6);
+  border-radius: 20px;
+  padding: 18px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.perk-item {
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.codex-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 9px;
+  font-size: 11.5px;
+}
+
+.codex-item.undiscovered {
+  opacity: 0.45;
+}
+
+/* Step tracker */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 8px 10px;
+  gap: 4px;
+}
+
+.step-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 700;
+  flex: 1;
+}
+
+.step-dot .num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e293b;
+  border: 1.5px solid #334155;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.step-dot.done .num {
+  background: #065f46;
+  border-color: #34d399;
+  color: #d1fae5;
+}
+
+.step-dot.done {
+  color: #6ee7b7;
+}
+
+.step-dot.current .num {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  border-color: #fde047;
+  color: #0b0e17;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+}
+
+.step-dot.current {
+  color: #fde047;
+}
+
+.step-line {
+  height: 2px;
+  flex: 0.6;
+  background: #334155;
+  margin-bottom: 14px;
+}
+
+.btn-pulse {
+  animation: pulseGlow 1.4s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: 0 0 16px rgba(251, 191, 36, 0.85); }
+}
+</style>
+</head>
+<body>
+<div id='app'></div>
+<script>"use strict";(()=>{var Se=Object.defineProperty;var F=(o,e)=>()=>(o&&(e=o(o=0)),e);var re=(o,e)=>{for(var s in e)Se(o,s,{get:e[s],enumerable:!0})};var D,q,ke,Me,Ce,j,z,$,le,ce,Y,Be,Pe,Te,Ee,$e,K,Ae,de,he,X,Oe,G=F(()=>{(function(o){o.Unimplemented="UNIMPLEMENTED",o.Unavailable="UNAVAILABLE"})(D||(D={}));q=class extends Error{constructor(e,s,t){super(e),this.message=e,this.code=s,this.data=t}},ke=o=>{var e,s;return o?.androidBridge?"android":!((s=(e=o?.webkit)===null||e===void 0?void 0:e.messageHandlers)===null||s===void 0)&&s.bridge?"ios":"web"},Me=o=>{let e=o.CapacitorCustomPlatform||null,s=o.Capacitor||{},t=s.Plugins=s.Plugins||{},i=()=>e!==null?e.name:ke(o),a=()=>i()!=="web",r=d=>{let p=m.get(d);return!!(p?.platforms.has(i())||n(d))},n=d=>{var p;return(p=s.PluginHeaders)===null||p===void 0?void 0:p.find(c=>c.name===d)},l=d=>o.console.error(d),m=new Map,u=(d,p={})=>{let c=m.get(d);if(c)return console.warn(`Capacitor plugin "${d}" already registered. Cannot register plugins twice.`),c.proxy;let h=i(),b=n(d),v,w=async()=>(!v&&h in p?v=typeof p[h]=="function"?v=await p[h]():v=p[h]:e!==null&&!v&&"web"in p&&(v=typeof p.web=="function"?v=await p.web():v=p.web),v),C=(g,y)=>{var S,L;if(b){let I=b?.methods.find(k=>y===k.name);if(I)return I.rtype==="promise"?k=>s.nativePromise(d,y.toString(),k):(k,H)=>s.nativeCallback(d,y.toString(),k,H);if(g)return(S=g[y])===null||S===void 0?void 0:S.bind(g)}else{if(g)return(L=g[y])===null||L===void 0?void 0:L.bind(g);throw new q(`"${d}" plugin is not implemented on ${h}`,D.Unimplemented)}},M=g=>{let y,S=(...L)=>{let I=w().then(k=>{let H=C(k,g);if(H){let V=H(...L);return y=V?.remove,V}else throw new q(`"${d}.${g}()" is not implemented on ${h}`,D.Unimplemented)});return g==="addListener"&&(I.remove=async()=>y()),I};return S.toString=()=>`${g.toString()}() { [capacitor code] }`,Object.defineProperty(S,"name",{value:g,writable:!1,configurable:!1}),S},x=M("addListener"),E=M("removeListener"),W=(g,y)=>{let S=x({eventName:g},y).then(k=>k),L=async()=>{let k=await S;await E({eventName:g,callbackId:k})},I=new Promise(k=>S.then(()=>k({remove:L})));return I.remove=async()=>{console.warn("Using addListener() without 'await' is deprecated."),await L()},I},A=new Proxy({},{get(g,y){switch(y){case"$$typeof":return;case"toJSON":return()=>({});case"addListener":return b?W:x;case"removeListener":return E;default:return M(y)}}});return t[d]=A,m.set(d,{name:d,proxy:A,platforms:new Set([...Object.keys(p),...b?[h]:[]])}),A};return s.convertFileSrc||(s.convertFileSrc=d=>d),s.getPlatform=i,s.handleError=l,s.isNativePlatform=a,s.isPluginAvailable=r,s.registerPlugin=u,s.Exception=q,s.DEBUG=!!s.DEBUG,s.isLoggingEnabled=!!s.isLoggingEnabled,s},Ce=o=>o.Capacitor=Me(o),j=Ce(typeof globalThis<"u"?globalThis:typeof self<"u"?self:typeof window<"u"?window:typeof global<"u"?global:{}),z=j.registerPlugin,$=class{constructor(){this.listeners={},this.retainedEventArguments={},this.windowListeners={}}addListener(e,s){let t=!1;this.listeners[e]||(this.listeners[e]=[],t=!0),this.listeners[e].push(s);let a=this.windowListeners[e];a&&!a.registered&&this.addWindowListener(a),t&&this.sendRetainedArgumentsForEvent(e);let r=async()=>this.removeListener(e,s);return Promise.resolve({remove:r})}async removeAllListeners(){this.listeners={};for(let e in this.windowListeners)this.removeWindowListener(this.windowListeners[e]);this.windowListeners={}}notifyListeners(e,s,t){let i=this.listeners[e];if(!i){if(t){let a=this.retainedEventArguments[e];a||(a=[]),a.push(s),this.retainedEventArguments[e]=a}return}i.forEach(a=>a(s))}hasListeners(e){var s;return!!(!((s=this.listeners[e])===null||s===void 0)&&s.length)}registerWindowListener(e,s){this.windowListeners[s]={registered:!1,windowEventName:e,pluginEventName:s,handler:t=>{this.notifyListeners(s,t)}}}unimplemented(e="not implemented"){return new j.Exception(e,D.Unimplemented)}unavailable(e="not available"){return new j.Exception(e,D.Unavailable)}async removeListener(e,s){let t=this.listeners[e];if(!t)return;let i=t.indexOf(s);i!==-1&&this.listeners[e].splice(i,1),this.listeners[e].length||this.removeWindowListener(this.windowListeners[e])}addWindowListener(e){window.addEventListener(e.windowEventName,e.handler),e.registered=!0}removeWindowListener(e){e&&(window.removeEventListener(e.windowEventName,e.handler),e.registered=!1)}sendRetainedArgumentsForEvent(e){let s=this.retainedEventArguments[e];s&&(delete this.retainedEventArguments[e],s.forEach(t=>{this.notifyListeners(e,t)}))}},le=o=>encodeURIComponent(o).replace(/%(2[346B]|5E|60|7C)/g,decodeURIComponent).replace(/[()]/g,escape),ce=o=>o.replace(/(%[\dA-F]{2})+/gi,decodeURIComponent),Y=class extends ${async getCookies(){let e=document.cookie,s={};return e.split(";").forEach(t=>{if(t.length<=0)return;let[i,a]=t.replace(/=/,"CAP_COOKIE").split("CAP_COOKIE");i=ce(i).trim(),a=ce(a).trim(),s[i]=a}),s}async setCookie(e){try{let s=le(e.key),t=le(e.value),i=e.expires?`; expires=${e.expires.replace("expires=","")}`:"",a=(e.path||"/").replace("path=",""),r=e.url!=null&&e.url.length>0?`domain=${e.url}`:"";document.cookie=`${s}=${t||""}${i}; path=${a}; ${r};`}catch(s){return Promise.reject(s)}}async deleteCookie(e){try{document.cookie=`${e.key}=; Max-Age=0`}catch(s){return Promise.reject(s)}}async clearCookies(){try{let e=document.cookie.split(";")||[];for(let s of e)document.cookie=s.replace(/^ +/,"").replace(/=.*/,`=;expires=${new Date().toUTCString()};path=/`)}catch(e){return Promise.reject(e)}}async clearAllCookies(){try{await this.clearCookies()}catch(e){return Promise.reject(e)}}},Be=z("CapacitorCookies",{web:()=>new Y}),Pe=async o=>new Promise((e,s)=>{let t=new FileReader;t.onload=()=>{let i=t.result;e(i.indexOf(",")>=0?i.split(",")[1]:i)},t.onerror=i=>s(i),t.readAsDataURL(o)}),Te=(o={})=>{let e=Object.keys(o);return Object.keys(o).map(i=>i.toLocaleLowerCase()).reduce((i,a,r)=>(i[a]=o[e[r]],i),{})},Ee=(o,e=!0)=>o?Object.entries(o).reduce((t,i)=>{let[a,r]=i,n,l;return Array.isArray(r)?(l="",r.forEach(m=>{n=e?encodeURIComponent(m):m,l+=`${a}=${n}&`}),l.slice(0,-1)):(n=e?encodeURIComponent(r):r,l=`${a}=${n}`),`${t}&${l}`},"").substr(1):null,$e=(o,e={})=>{let s=Object.assign({method:o.method||"GET",headers:o.headers},e),i=Te(o.headers)["content-type"]||"";if(typeof o.data=="string")s.body=o.data;else if(i.includes("application/x-www-form-urlencoded")){let a=new URLSearchParams;for(let[r,n]of Object.entries(o.data||{}))a.set(r,n);s.body=a.toString()}else if(i.includes("multipart/form-data")||o.data instanceof FormData){let a=new FormData;if(o.data instanceof FormData)o.data.forEach((n,l)=>{a.append(l,n)});else for(let n of Object.keys(o.data))a.append(n,o.data[n]);s.body=a;let r=new Headers(s.headers);r.delete("content-type"),s.headers=r}else(i.includes("application/json")||typeof o.data=="object")&&(s.body=JSON.stringify(o.data));return s},K=class extends ${async request(e){let s=$e(e,e.webFetchExtra),t=Ee(e.params,e.shouldEncodeUrlParams),i=t?`${e.url}?${t}`:e.url,a=await fetch(i,s),r=a.headers.get("content-type")||"",{responseType:n="text"}=a.ok?e:{};r.includes("application/json")&&(n="json");let l,m;switch(n){case"arraybuffer":case"blob":m=await a.blob(),l=await Pe(m);break;case"json":l=await a.json();break;case"document":case"text":default:l=await a.text()}let u={};return a.headers.forEach((d,p)=>{u[p]=d}),{data:l,headers:u,status:a.status,url:a.url}}async get(e){return this.request(Object.assign(Object.assign({},e),{method:"GET"}))}async post(e){return this.request(Object.assign(Object.assign({},e),{method:"POST"}))}async put(e){return this.request(Object.assign(Object.assign({},e),{method:"PUT"}))}async patch(e){return this.request(Object.assign(Object.assign({},e),{method:"PATCH"}))}async delete(e){return this.request(Object.assign(Object.assign({},e),{method:"DELETE"}))}},Ae=z("CapacitorHttp",{web:()=>new K});(function(o){o.Dark="DARK",o.Light="LIGHT",o.Default="DEFAULT"})(de||(de={}));(function(o){o.StatusBar="StatusBar",o.NavigationBar="NavigationBar"})(he||(he={}));X=class extends ${async setStyle(){this.unavailable("not available for web")}async setAnimation(){this.unavailable("not available for web")}async show(){this.unavailable("not available for web")}async hide(){this.unavailable("not available for web")}},Oe=z("SystemBars",{web:()=>new X})});var T,Z,J=F(()=>{(function(o){o.Heavy="HEAVY",o.Medium="MEDIUM",o.Light="LIGHT"})(T||(T={}));(function(o){o.Success="SUCCESS",o.Warning="WARNING",o.Error="ERROR"})(Z||(Z={}))});var ue={};re(ue,{HapticsWeb:()=>Q});var Q,pe=F(()=>{G();J();Q=class extends ${constructor(){super(...arguments),this.selectionStarted=!1}async impact(e){let s=this.patternForImpact(e?.style);this.vibrateWithPattern(s)}async notification(e){let s=this.patternForNotification(e?.type);this.vibrateWithPattern(s)}async vibrate(e){let s=e?.duration||300;this.vibrateWithPattern([s])}async selectionStart(){this.selectionStarted=!0}async selectionChanged(){this.selectionStarted&&this.vibrateWithPattern([70])}async selectionEnd(){this.selectionStarted=!1}patternForImpact(e=T.Heavy){return e===T.Medium?[43]:e===T.Light?[20]:[61]}patternForNotification(e=Z.Success){return e===Z.Warning?[30,40,30,50,60]:e===Z.Error?[27,45,50]:[35,65,21]}vibrateWithPattern(e){if(navigator.vibrate)navigator.vibrate(e);else throw this.unavailable("Browser does not support the vibrate API")}}});var be={};re(be,{PreferencesWeb:()=>te});var te,ve=F(()=>{G();te=class extends ${constructor(){super(...arguments),this.group="CapacitorStorage"}async configure({group:e}){typeof e=="string"&&(this.group=e)}async get(e){return{value:this.impl.getItem(this.applyPrefix(e.key))}}async set(e){this.impl.setItem(this.applyPrefix(e.key),e.value)}async remove(e){this.impl.removeItem(this.applyPrefix(e.key))}async keys(){return{keys:this.rawKeys().map(s=>s.substring(this.prefix.length))}}async clear(){for(let e of this.rawKeys())this.impl.removeItem(e)}async migrate(){var e;let s=[],t=[],i="_cap_",a=Object.keys(this.impl).filter(r=>r.indexOf(i)===0);for(let r of a){let n=r.substring(i.length),l=(e=this.impl.getItem(r))!==null&&e!==void 0?e:"",{value:m}=await this.get({key:n});typeof m=="string"?t.push(n):(await this.set({key:n,value:l}),s.push(n))}return{migrated:s,existing:t}}async removeOld(){let e="_cap_",s=Object.keys(this.impl).filter(t=>t.indexOf(e)===0);for(let t of s)this.impl.removeItem(t)}get impl(){return window.localStorage}get prefix(){return this.group==="NativeStorage"?"":`${this.group}.`}rawKeys(){return Object.keys(this.impl).filter(e=>e.indexOf(this.prefix)===0)}applyPrefix(e){return this.prefix+e}}});var P=[{id:1,nameEn:"Coober Pedy Creek",nameZh:"\u5E93\u4F2F\u4F69\u8FEA\u8352\u539F\u6D45\u77FF",regionEn:"South Australia \u2022 Free Starter",regionZh:"\u5357\u6FB3\u8352\u539F \u2022 \u65B0\u624B\u514D\u8D39\u77FF\u533A",entryCost:60,isPremium:!1,unlockCashRequired:0,badge:"\u26CF\uFE0F",crustPalette:["#6b5b4d","#473c33"],descEn:"Sun-baked sandstone nobbies. Watch out for barren gray potch, hunt Milky & Jelly Fire Opals!",descZh:"\u70C8\u65E5\u7099\u70E4\u7684\u7802\u5CA9\u539F\u77F3\u3002\u5C0F\u5FC3\u767D\u82B1\u82B1\u7684\u6B7B\u77F3\u76AE\uFF0C\u5BFB\u627E\u725B\u5976\u6B27\u6CCA\u4E0E\u679C\u51BB\u706B\u5F69\uFF01"},{id:2,nameEn:"Lightning Ridge Seam",nameZh:"\u95EA\u7535\u5CAD\u9ED1\u6B27\u6CCA\u77FF\u8109",regionEn:"NSW Outback \u2022 Free Pro Trial",regionZh:"\u65B0\u5357\u5A01\u5C14\u58EB \u2022 \u738B\u724C\u9ED1\u6B27\u6CCA\u77FF\u533A",entryCost:260,isPremium:!1,unlockCashRequired:450,badge:"\u26A1",crustPalette:["#334155","#1e293b"],descEn:'World capital of rare N1 Black Opal! Beware thin "sand-shot" color bars\u2014one real Harlequin makes you rich.',descZh:"\u5168\u7403\u9876\u7EA7 N1 \u9ED1\u6B27\u6CCA\u5723\u5730\uFF01\u5C0F\u5FC3\u201C\u76AE\u8584\u8089\u7A7A\u201D\u7684\u5047\u8272\u5E26\uFF0C\u5207\u51FA\u771F\u6CFC\u5F69\u4E00\u5200\u66B4\u5BCC\uFF01"},{id:3,nameEn:"Quer\xE9taro Lava Pockets",nameZh:"\u514B\u96F7\u5854\u7F57\u706B\u5C71\u6676\u6D1E",regionEn:"Mexico \u2022 Expert Mine",regionZh:"\u58A8\u897F\u54E5\u706B\u5C71\u5E26 \u2022 \u4E13\u5BB6\u77FF\u533A",entryCost:950,isPremium:!0,unlockCashRequired:1800,badge:"\u{1F30B}",crustPalette:["#5c2b29","#2b161b"],descEn:"Volcanic rhyolite nodules hiding glowing Sunset Fire Opals, Dragon Breath & Royal Amethyst Geodes.",descZh:"\u706B\u5C71\u6D41\u7EB9\u5CA9\u7ED3\u6838\uFF0C\u5185\u85CF\u5915\u9633\u706B\u6B27\u6CCA\u3001\u9F99\u606F\u53D8\u5F69\u4E0E\u7D2B\u6676\u6D1E\u7687\u51A0\u539F\u77F3\u3002"},{id:4,nameEn:"Yowah & Welo Abyss",nameZh:"\u7EA6\u74E6\u94C1\u77FF\u6838\u4E0E\u97E6\u6D1B\u6DF1\u6E0A",regionEn:"QLD / Ethiopia \u2022 Expert Mine",regionZh:"\u6606\u58EB\u5170/\u57C3\u585E\u4FC4\u6BD4\u4E9A \u2022 \u4E13\u5BB6\u77FF\u533A",entryCost:3200,isPremium:!0,unlockCashRequired:6500,badge:"\u{1F300}",crustPalette:["#452719","#1c120c"],descEn:'Ironstone "Yowah Nuts" with galaxy ribbons and ultra-rare Honeycomb Hydrophane Opals.',descZh:"\u795E\u5947\u7684\u94C1\u77FF\u77F3\u201C\u7EA6\u74E6\u679C\u4EC1\u201D\uFF0C\u5207\u5F00\u5B9B\u5982\u7480\u74A8\u661F\u6CB3\uFF0C\u66F4\u6709\u7F55\u89C1\u8702\u5DE2\u6B27\u6CCA\uFF01"},{id:5,nameEn:"Starfall Crater Vault",nameZh:"\u661F\u9668\u5751\u8FDC\u53E4\u79D8\u77FF",regionEn:"Classified Dig \u2022 Legendary Mine",regionZh:"\u7EDD\u5BC6\u9668\u77F3\u5751 \u2022 \u7EC8\u6781\u79D8\u5883",entryCost:11e3,isPremium:!0,unlockCashRequired:25e3,badge:"\u2604\uFE0F",crustPalette:["#1f2438","#090b14"],descEn:"Extraterrestrial pallasite & mythic Aurora Black Opals auctioned at Geneva & Bond Street.",descZh:"\u5929\u5916\u6A44\u6984\u9668\u94C1\u4E0E\u795E\u8BDD\u7EA7\u6781\u5149\u9ED1\u6B27\u6CCA\uFF0C\u82CF\u5BCC\u6BD4\u9876\u7EA7\u85CF\u5BB6\u91CD\u91D1\u6C42\u8D2D\uFF01"}],O=[{id:"gray_potch",zoneId:1,nameEn:"Barren Gray Potch",nameZh:"\u6B7B\u7070\u65E0\u8272\u666E\u5947\u77F3\uFF08\u5207\u57AE\uFF09",toneCode:"Potch \u2022 No Play",rarity:"DUD",baseValue:18,palette:["#64748b","#475569","#94a3b8","#334155"],bodyColor:"#334155",patternType:"potch",loreEn:"Common hydrated silica lacking aligned spheres\u2014zero diffraction, only good as garden gravel.",loreZh:"\u5185\u90E8\u4E8C\u6C27\u5316\u7845\u7403\u4F53\u6392\u5217\u6742\u4E71\uFF0C\u6BEB\u65E0\u53D8\u5F69\u6548\u5E94\uFF0C\u4FD7\u79F0\u201C\u5207\u57AE\u6210\u7816\u5934\u6599\u201D\u3002"},{id:"milky_pinfire",zoneId:1,nameEn:"Milky Pinfire Opal",nameZh:"\u725B\u5976\u661F\u70B9\u767D\u6B27\u6CCA",toneCode:"N8 Light \u2022 Pinfire",rarity:"C",baseValue:95,palette:["#a5f3fc","#f9a8d4","#bbf7d0","#e0e7ff"],bodyColor:"#cbd5e1",patternType:"pinfire",loreEn:"Soft pastel pinpricks of green and pink dancing inside a creamy Australian cabochon.",loreZh:"\u6E29\u6DA6\u4E73\u767D\u5E95\u8272\u4E2D\u95EA\u70C1\u7EC6\u817B\u7684\u7C89\u7EFF\u9488\u5C16\u706B\u5F69\uFF0C\u5165\u95E8\u7EA7\u4EBA\u6C14\u5B9D\u77F3\u3002"},{id:"desert_amethyst",zoneId:1,nameEn:"Royal Amethyst Crystal Geode",nameZh:"\u7687\u5BB6\u7D2B\u6C34\u6676\u6676\u7259\u6D1E",toneCode:"Hollow Druzy \u2022 Deep Violet",rarity:"B",baseValue:185,palette:["#e879f9","#a855f7","#d8b4fe","#6b21a8"],bodyColor:"#1e1038",patternType:"geode_crystal",loreEn:"Hollow volcanic cavity lined with razor-sharp violet quartz crystal teeth sparkling in every direction!",loreZh:"\u4E2D\u7A7A\u6676\u8154\u5185\u5BC6\u5E03\u950B\u5229\u95EA\u8000\u7684\u7D2B\u7F57\u5170\u6C34\u6676\u6676\u7259\uFF0C\u4E00\u5200\u5207\u5F00\u6EE1\u5802\u7D2B\u6C14\uFF01"},{id:"honey_jelly",zoneId:1,nameEn:"Sunburst Jelly Opal",nameZh:"\u91D1\u73C0\u679C\u51BB\u6676\u8D28\u6B27\u6CCA",toneCode:"N6 Crystal \u2022 Ribbon",rarity:"A",baseValue:320,palette:["#fde047","#34d399","#38bdf8","#fb923c"],bodyColor:"#451a03",patternType:"ribbon",loreEn:"Translucent amber body rolling with electric emerald and cyan ribbons.",loreZh:"\u6676\u83B9\u901A\u900F\u5982\u7425\u73C0\u679C\u51BB\uFF0C\u8F6C\u52A8\u95F4\u6D8C\u73B0\u7FE0\u7EFF\u4E0E\u6E56\u84DD\u4E1D\u5E26\u53D8\u5F69\u3002"},{id:"sand_shot_potch",zoneId:2,nameEn:"Sand-Shot Black Potch",nameZh:"\u5939\u7802\u9ED1\u666E\u5947\u5E9F\u6599\uFF08\u5207\u57AE\uFF09",toneCode:"Potch \u2022 Cracked Sand",rarity:"DUD",baseValue:55,palette:["#475569","#1e293b","#64748b","#0f172a"],bodyColor:"#0f172a",patternType:"potch",loreEn:"Heartbreaker of Lightning Ridge: jet-black potch riddled with dead mud pockets.",loreZh:"\u95EA\u7535\u5CAD\u6700\u8BA9\u4EBA\u5FC3\u788E\u7684\u9677\u9631\uFF1A\u5E95\u5B50\u867D\u9ED1\u5374\u5939\u6EE1\u6B7B\u7802\uFF0C\u6BEB\u65E0\u706B\u5F69\u3002"},{id:"peacock_boulder",zoneId:2,nameEn:"Peacock Boulder Opal",nameZh:"\u5B54\u96C0\u84DD\u94C1\u77FF\u6B27\u6CCA",toneCode:"N3 Dark \u2022 Ribbon",rarity:"B",baseValue:460,palette:["#06b6d4","#3b82f6","#10b981","#8b5cf6"],bodyColor:"#172554",patternType:"ribbon",loreEn:"Vivid electric-blue and emerald veins locked naturally onto dark ironstone backing.",loreZh:"\u6D53\u90C1\u5B54\u96C0\u84DD\u4E0E\u7956\u6BCD\u7EFF\u5149\u5E26\u7D27\u8D34\u6DF1\u8272\u94C1\u77FF\u6BCD\u5CA9\uFF0C\u8272\u5F69\u9971\u548C\u5EA6\u6781\u9AD8\u3002"},{id:"opalized_shell",zoneId:2,nameEn:"Cretaceous Opalized Shell",nameZh:"\u767D\u57A9\u7EAA\u6B27\u6CCA\u5316\u53E4\u8D1D\u5316\u77F3",toneCode:"N2 Fossil \u2022 Broadflash",rarity:"A",baseValue:880,palette:["#2dd4bf","#a855f7","#f43f5e","#38bdf8"],bodyColor:"#1e1b4b",patternType:"broadflash",loreEn:"100-million-year-old sea creature replaced molecule-by-molecule with living rainbow opal!",loreZh:"\u4E00\u4EBF\u5E74\u524D\u8FDC\u53E4\u6D77\u8D1D\u88AB\u5F69\u8679\u6B27\u6CCA\u5B8C\u7F8E\u7F6E\u6362\uFF0C\u535A\u7269\u9986\u4E89\u76F8\u7ADE\u62CD\u7684\u5947\u73CD\uFF01"},{id:"lightning_harlequin",zoneId:2,nameEn:"Royal Red-on-Black Harlequin",nameZh:"\u95EA\u7535\u5CAD\u5E1D\u738B\u7EA2\u6CFC\u5F69\u9ED1\u6B27\u6CCA",toneCode:"N1 Jet Black \u2022 Harlequin",rarity:"SSS",baseValue:2400,palette:["#ff1e56","#ffac41","#00f5d4","#7b2cbf"],bodyColor:"#070913",patternType:"harlequin",loreEn:"The Holy Grail of gemology: angular mosaic patches of crimson fire blazing on N1 jet-black tone!",loreZh:"\u6B27\u6CCA\u754C\u7684\u65E0\u4E0A\u7687\u51A0\uFF01\u7EAF\u6B63 N1 \u58A8\u9ED1\u5E95\u8272\u4E0A\u7EFD\u653E\u83F1\u683C\u72B6\u9C9C\u7EA2\u54C8\u52D2\u6606\u6CFC\u5F69\uFF0C\u4EF7\u503C\u8FDE\u57CE\uFF01"},{id:"rhyolite_dud",zoneId:3,nameEn:"Hollow Ash Nodule",nameZh:"\u7A7A\u5FC3\u706B\u5C71\u7070\u7ED3\u6838\uFF08\u5207\u57AE\uFF09",toneCode:"Ash \u2022 Crumbled",rarity:"DUD",baseValue:140,palette:["#78716c","#57534e","#a8a29e","#44403c"],bodyColor:"#292524",patternType:"potch",loreEn:"Porous volcanic crust that evaporated before silica gel could solidify.",loreZh:"\u706B\u5C71\u6C14\u6CE1\u5728\u7845\u80F6\u51DD\u7ED3\u524D\u5DF2\u5E72\u6DB8\uFF0C\u5207\u5F00\u53EA\u5269\u4E00\u56E2\u7070\u6E23\u3002"},{id:"mexican_fire",zoneId:3,nameEn:"Quer\xE9taro Sunset Fire Opal",nameZh:"\u58A8\u897F\u54E5\u843D\u65E5\u706B\u6B27\u6CCA",toneCode:"Translucent \u2022 Neon Orange",rarity:"A",baseValue:1850,palette:["#ff4d00","#ffb700","#ff0055","#fef08a"],bodyColor:"#7c2d12",patternType:"broadflash",loreEn:"Glowing magma-orange gem with internal emerald contra-luz flashes.",loreZh:"\u5B9B\u5982\u51DD\u56FA\u7684\u706B\u5C71\u7194\u5CA9\uFF0C\u9006\u5149\u900F\u89C6\u4E0B\u7FFB\u6D8C\u7740\u5947\u5E7B\u7FE0\u7EFF\u9713\u8679\u3002"},{id:"dragons_breath",zoneId:3,nameEn:"Cathedral Citrine & Rose Geode",nameZh:"\u5723\u5802\u5E1D\u738B\u9EC4\u6676\u7C07\u53CC\u8272\u6D1E",toneCode:"Twin Crystal \u2022 Imperial Gold",rarity:"S",baseValue:4100,palette:["#fde047","#f59e0b","#fb7185","#fef08a"],bodyColor:"#2a1205",patternType:"geode_crystal",loreEn:"Towering golden citrine cathedral points ringed by blush rose-quartz agate banding!",loreZh:"\u739B\u7459\u5916\u5708\u5305\u88F9\u7740\u8038\u7ACB\u7684\u5E1D\u738B\u9EC4\u91D1\u6C34\u6676\u67F1\u7FA4\uFF0C\u5207\u5F00\u5982\u540C\u5730\u4E0B\u9EC4\u91D1\u5BAB\u6BBF\uFF01"},{id:"cracked_hydrophane",zoneId:4,nameEn:"Crazed Hydrophane Core",nameZh:"\u5931\u6C34\u9F9F\u88C2\u6C34\u6B27\u6CCA\uFF08\u5FAE\u7455\uFF09",toneCode:"Crazed \u2022 Cloudy",rarity:"C",baseValue:620,palette:["#cbd5e1","#94a3b8","#fbbf24","#6ee7b7"],bodyColor:"#475569",patternType:"pinfire",loreEn:"Dried too fast in desert air, leaving cobweb fractures across faint color.",loreZh:"\u8131\u6C34\u8FC7\u5FEB\u4EA7\u751F\u86DB\u7F51\u6697\u88C2\uFF0C\u867D\u6709\u5FAE\u5F31\u5F69\u5149\u4F46\u8EAB\u4EF7\u5927\u8DCC\u3002"},{id:"yowah_galaxy",zoneId:4,nameEn:"Yowah Nut Spiral Galaxy",nameZh:"\u7EA6\u74E6\u661F\u4E91\u6F29\u6DA1\u94C1\u6B27\u6CCA",toneCode:"Ironstone \u2022 Galaxy Vortex",rarity:"S",baseValue:8200,palette:["#00f5d4","#3a86ff","#ff006e","#ffbe0b"],bodyColor:"#1b0f0a",patternType:"galaxy",loreEn:"Sliced ironstone sphere revealing a natural swirling nebula of turquoise and gold opal!",loreZh:"\u5706\u7403\u94C1\u77FF\u6838\u4E00\u5200\u5C45\u4E2D\u5256\u5F00\uFF0C\u5929\u7136\u5F62\u6210\u5B87\u5B99\u661F\u4E91\u822C\u7684\u84DD\u91D1\u6F29\u6DA1\uFF01"},{id:"welo_honeycomb",zoneId:4,nameEn:"Imperial Honeycomb Welo Opal",nameZh:"\u7687\u5BB6\u8702\u5DE2\u7ACB\u4F53\u53D8\u5F69\u6B27\u6CCA",toneCode:"3D Cellular \u2022 SSS",rarity:"SSS",baseValue:14800,palette:["#10b981","#facc15","#ef4444","#6366f1"],bodyColor:"#064e3b",patternType:"harlequin",loreEn:"Ultra-rare hexagonal cellular structure casting 3D holographic scales of neon fire!",loreZh:"\u4E07\u91CC\u6311\u4E00\u7684\u516D\u8FB9\u5F62\u8702\u5DE2\u5168\u606F\u7ED3\u6784\uFF0C\u5982\u795E\u9F99\u9CDE\u7247\u822C\u7ACB\u4F53\u95EA\u70C1\uFF01"},{id:"slag_meteor",zoneId:5,nameEn:"Fused Iron Slag Clod",nameZh:"\u70E7\u7ED3\u94C1\u6E23\u9668\u77F3\u76AE\uFF08\u5207\u57AE\uFF09",toneCode:"Slag \u2022 Non-Gem",rarity:"C",baseValue:2100,palette:["#52525b","#71717a","#a1a1aa","#27272a"],bodyColor:"#18181b",patternType:"potch",loreEn:"Heavy nickel-iron lump lacking translucent olivine or opal inclusions.",loreZh:"\u6C89\u7538\u7538\u7684\u94C1\u954D\u70E7\u7ED3\u5757\uFF0C\u5185\u90E8\u5E76\u672A\u5B55\u80B2\u6676\u83B9\u5B9D\u77F3\u3002"},{id:"pallasite_halo",zoneId:5,nameEn:"Fukang Starlight Pallasite",nameZh:"\u5929\u5916\u661F\u5149\u6A44\u6984\u9668\u94C1\u5B9D\u77F3",toneCode:"Extraterrestrial \u2022 Golden Matrix",rarity:"S",baseValue:28e3,palette:["#bef264","#facc15","#22d3ee","#f97316"],bodyColor:"#1e293b",patternType:"galaxy",loreEn:"4.5-billion-year-old stained-glass peridot crystals suspended in Widmanst\xE4tten meteoric iron!",loreZh:"45\u4EBF\u5E74\u524D\u592A\u9633\u7CFB\u8BDE\u751F\u7684\u9057\u7269\uFF0C\u91D1\u5C5E\u7EF4\u6C0F\u82B1\u7EB9\u4E2D\u9576\u5D4C\u7740\u7480\u74A8\u661F\u8FB0\u6A44\u6984\u77F3\uFF01"},{id:"aurora_phoenix",zoneId:5,nameEn:"Phoenix Eternal N1 Black Opal",nameZh:"\u6D85\u69C3\u6781\u5149\u795E\u8BDD\u9ED1\u6B27\u6CCA",toneCode:"N1 Mythic \u2022 Full-Spectrum",rarity:"SSS",baseValue:68e3,palette:["#ff0055","#00f5d4","#ffbe0b","#8338ec"],bodyColor:"#030712",patternType:"harlequin",loreEn:"Once-in-a-century full-spectrum Harlequin masterpiece destined for world crown collections.",loreZh:"\u767E\u5E74\u4E00\u9047\u7684\u5168\u5149\u8C31\u6781\u5149\u6CFC\u5F69\u9ED1\u6B27\u6CCA\uFF0C\u8DB3\u4EE5\u8F7D\u5165\u4E16\u754C\u73E0\u5B9D\u62CD\u5356\u53F2\u518C\uFF01"}],N=[{id:"mac",nameEn:"Outback Mac",nameZh:"\u8001\u77FF\u5DE5\u9EA6\u514B",titleEn:"Veteran Bush Miner",titleZh:"\u8352\u539F\u8001\u77FF\u5934",avatar:"\u{1F920}",greedBias:.92,bluffRate:.2,quoteWinEn:"Fair dinkum! That color bar smells like a winner, mate!",quoteWinZh:"\u5730\u9053\uFF01\u8FD9\u9053\u706B\u5F69\u770B\u7740\u5C31\u6709\u620F\uFF0C\u4F19\u8BA1\u5356\u7ED9\u6211\u5427\uFF01"},{id:"vinny",nameEn:"Vegas Vinny",nameZh:"\u8D4C\u57CE\u7EF4\u5C3C",titleEn:"High-Roller Speculator",titleZh:"\u51B2\u52A8\u8C6A\u5BA2\u4E70\u5BB6",avatar:"\u{1F576}\uFE0F",greedBias:1.38,bluffRate:.45,quoteWinEn:"WHOA look at that flash!! Name your price, I want the gamble!",quoteWinZh:"\u54C7\u585E\u770B\u90A3\u9053\u4EAE\u5149\uFF01\uFF01\u522B\u5207\u4E86\uFF0C\u6EA2\u4EF7\u6211\u4E5F\u76F4\u63A5\u6536\u8D70\u8D4C\u4E00\u628A\uFF01"},{id:"evelyn",nameEn:"Lady Evelyn",nameZh:"\u4F0A\u8299\u7433\u7235\u58EB",titleEn:"Bond St. Gem Curator",titleZh:"\u4F26\u6566\u90A6\u5FB7\u8857\u73E0\u5B9D\u5546",avatar:"\u{1F451}",greedBias:1.15,bluffRate:.1,quoteWinEn:"Intriguing body tone. My Mayfair clientele would adore this piece.",quoteWinZh:"\u5E95\u8272\u76F8\u5F53\u6DF1\u9083\uFF0C\u6211\u4F26\u6566\u540D\u6D41\u6C99\u9F99\u7684\u5BA2\u4EBA\u4EEC\u4F1A\u4E3A\u5B83\u7740\u8FF7\u3002"}],R=[{id:"loose",nameEn:"Certified Loose Cabochon",nameZh:"\u88F8\u77F3\u6743\u5A01\u5C01\u88C5\u76F4\u63A5\u62CD",icon:"\u{1F48E}",craftCostRatio:0,valueMultiplier:1,minRarity:"DUD"},{id:"silver_ring",nameEn:"Artisan Sterling Ring",nameZh:"925\u5320\u5FC3\u7EAF\u94F6\u6212\u6258",icon:"\u{1F48D}",craftCostRatio:.12,valueMultiplier:1.38,minRarity:"C"},{id:"gold_pendant",nameEn:"18K Diamond Halo Pendant",nameZh:"18K\u91D1\u6EE1\u94BB\u661F\u73AF\u540A\u5760",icon:"\u{1F4FF}",craftCostRatio:.25,valueMultiplier:1.88,minRarity:"B"},{id:"royal_tiara",nameEn:"Sotheby\u2019s Heritage Crown",nameZh:"\u4F20\u4E16\u535A\u7269\u9986\u9AD8\u5B9A\u7687\u51A0",icon:"\u{1F451}",craftCostRatio:.4,valueMultiplier:2.65,minRarity:"A"}];function B(o,e){let s=P.find(n=>n.id===o)||P[0],t=O.filter(n=>n.zoneId===o),i=t.find(n=>n.rarity==="DUD"||n.rarity==="C")||t[0],a=t[t.length-1],r=[];for(let n=0;n<3;n++){let l=Math.random(),m;l<.24?m=t[0]:l<.58?m=t[Math.min(1,t.length-1)]:l<.85?m=t[Math.min(2,t.length-1)]:m=a;let u=m.rarity==="DUD"&&Math.random()<.48,d=(m.rarity==="S"||m.rarity==="SSS")&&Math.random()<.42,p=u?t[Math.min(t.length-1,2)]:m,c=Math.round((18+Math.random()*82)*10)/10,h=u?.68+Math.random()*.28:d?.08+Math.random()*.18:m.rarity==="DUD"?.05+Math.random()*.22:.32+Math.random()*.52,b=.78+Math.random()*.55+h*.35,v=Math.max(25,Math.round(s.entryCost*b));r.push({uid:`b_${Date.now()}_${n}_${Math.floor(Math.random()*9999)}`,zoneId:o,askingPrice:v,haggledPrice:null,haggleLocked:!1,sellerWalked:!1,weightCarats:c,crustRoughness:.4+Math.random()*.5,seamHintStrength:Math.min(1,h+(e-1)*.04),isSkinTrap:u,isHiddenMonster:d,trueSpecies:m,windowSpecies:p,coreRadiusRatio:m.rarity==="DUD"?.26:.44+Math.random()*.28,coreOffsetX:(Math.random()-.5)*.28,coreOffsetY:(Math.random()-.5)*.28,fractureAngle:(Math.random()-.5)*2.4,hasFracture:Math.random()<.65,seed:Math.floor(Math.random()*1e5)})}return r}var oe={en:{appTitle:"OPAL RUSH",appSub:"CUT \u2022 APPRAISE \u2022 AUCTION",dayLabel:"DAY",streakLabel:"STREAK",tabMarket:"Rough Dig",tabBench:"Lapidary",tabMuseum:"Museum",tabShop:"Upgrades",proBadge:"MASTER PASS",proUnlocked:"VIP MASTER",refreshLot:"New Claim Lot",torchHint:"Drag UV Torch on rock below to inspect subsurface color seams!",sprayWater:"\u{1F4A7} Wet Spray",haggleBtn:"\u{1F91D} Haggle (-22%)",haggleSuccess:"Seller agreed!",haggleWalked:"Seller walked!",buyStone:"Buy & Go Cut \u2192",lockedZoneBtn:"Unlock Zone",proZoneBtn:"Master Pass ($2.99)",step1GrindTitle:"STEP 1 \u2022 RUB PEEK WINDOWS",step1GrindSub:"Scratch up to 3 windows on the crust to check for Opal Fire \u2014 or sell uncut to eager bidders!",windowsOpened:"Windows Rubbed",liveBidsTitle:"\u{1F525} LIVE UNCUT BIDDING WAR",sellUncutBtn:"\u{1F4B0} Sell Uncut For",proceedSawBtn:"\u{1FA9A} Reject Bids & Risk Full Cut!",step2SawTitle:"STEP 2 \u2022 PRECISION DIAMOND SAW",step2SawSub:"Drag on the boulder to align your Laser Cut Line! Skirt the red stress fracture & slice the core cleanly.",holdToSaw:"\u26A1 SLICE BOULDER OPEN!",step3PolishTitle:"STEP 3 \u2022 CABOCHON WHEEL POLISH",step3PolishSub:"Rub across the sliced face to buff rough saw marks into a mirror-gloss dome!",polishProgress:"Mirror Gloss",finishAppraiseBtn:"\u{1F50D} Official Gemological Appraisal",certHeader:"INTERNATIONAL OPAL & GEMOLOGICAL CERTIFICATE",bodyTone:"Body Tone",fireBrilliance:"Play-of-Color",cutPrecision:"Saw Precision",costPaid:"Rough Cost",netProfit:"Est. Profit",mountTitle:"CHOOSE MOUNTING & SELL AT AUCTION",auctionBtn:"\u{1F528} Gavel Auction",museumStoreBtn:"\u{1F3DB}\uFE0F Exhibit in Museum",flipRevealWin:"\u{1F9E0} GENIUS FLIP! Inside was barren/cracked worth only",flipRevealLoss:"\u{1F631} HEARTBREAK! The buyer sliced it open & pulled a gem worth",museumIncomeBanner:"Daily Ticket Income from Displayed Specimens:",collectTicketsBtn:"Collect Gate Cash",emptyMuseum:"No gems on display yet! Cut an A / S / SSS Opal and exhibit it here for daily passive income.",sellFromMuseum:"Auction Off",shopTorch:"High-Lumen UV Torch",shopTorchDesc:"Reveals deeper subsurface color bars & hidden skin-trap clues.",shopSaw:"Laser-Guided Trim Saw",shopSawDesc:"Highlights internal fracture lines more clearly & boosts flawless cut bonus.",shopCharm:"Outback Negotiator",shopCharmDesc:"Increases haggle success rate & raises live dealer bids by +12% per level.",paywallTitle:"Master Lapidary Edition",paywallSub:"Zero Forced Ads \u2022 Zero Subscriptions \u2022 Pay Once, Own Forever",paywallPerk1:"Unlock All 5 Global Mines (Mexico Fire Opal, Yowah Galaxy & Meteorite Crater)",paywallPerk2:"Unlock 18K Gold & Sotheby\u2019s Crown Mountings (up to 2.65\xD7 Auction Multiplier)",paywallPerk3:"Expanded VIP Museum Hall + Support an Indie Developer Directly!",unlockPriceBtn:"Unlock Full Game \u2014 $2.99",restoreBtn:"Restore Purchases",laterBtn:"Keep Playing Free Trial"},zh:{appTitle:"\u6B27\u6CCA\u4E00\u5200\u66B4\u5BCC",appSub:"\u6253\u706F\u9009\u6599 \u2022 \u64E6\u7A97\u76F2\u62CD \u2022 \u9274\u5B9D\u62CD\u5356",dayLabel:"\u7B2C",streakLabel:"\u8FDE\u8D5A",tabMarket:"\u6DD8\u539F\u77F3",tabBench:"\u5207\u77F3\u53F0",tabMuseum:"\u73CD\u5B9D\u9986",tabShop:"\u5347\u7EA7\u94FA",proBadge:"\u89E3\u9501\u5B8C\u6574\u7248",proUnlocked:"\u5927\u5E08\u4E70\u65AD\u7248",refreshLot:"\u5237\u65B0\u4E00\u6279\u6BDB\u6599",torchHint:"\u6309\u4F4F\u62D6\u52A8\u3010\u5F3A\u5149\u7D2B\u5149\u624B\u7535\u3011\u7167\u5C04\u539F\u77F3\u8868\u76AE\uFF0C\u900F\u5149\u89C2\u5BDF\u5185\u90E8\u8272\u5E26\u8868\u73B0\uFF01",sprayWater:"\u{1F4A7} \u55B7\u6C34\u663E\u8272",haggleBtn:"\u{1F91D} \u780D\u4EF7 (-22%)",haggleSuccess:"\u780D\u4EF7\u6210\u4EA4\uFF01",haggleWalked:"\u8001\u677F\u7FFB\u8138\u4E0D\u5356\u4E86\uFF01",buyStone:"\u4E70\u4E0B\u53BB\u5207\u77F3 \u2192",lockedZoneBtn:"\u89E3\u9501\u77FF\u533A",proZoneBtn:"\u5927\u5E08\u7248\u89E3\u9501 ($2.99)",step1GrindTitle:"\u7B2C 1 \u6B65 \u2022 \u7802\u8F6E\u64E6\u7A97\u63A2\u706B\u5F69",step1GrindSub:"\u7528\u624B\u6307\u5728\u7070\u77F3\u76AE\u4E0A\u6469\u64E6\u5F00 1\uFF5E3 \u4E2A\u5929\u7A97\uFF01\u89C1\u5F69\u540E\u56F4\u89C2\u77FF\u5546\u4F1A\u5F53\u573A\u62A2\u62CD\uFF0C\u5356\u534A\u6210\u54C1\u8FD8\u662F\u8D4C\u547D\u4E00\u5200\u5207\uFF1F",windowsOpened:"\u5DF2\u64E6\u5929\u7A97",liveBidsTitle:"\u{1F525} \u56F4\u89C2\u85CF\u5BB6\u73B0\u573A\u76F2\u62CD\u51FA\u4EF7",sellUncutBtn:"\u{1F4B0} \u89C1\u597D\u5C31\u6536\u8F6C\u624B\u5356",proceedSawBtn:"\u{1FA9A} \u62D2\u7EDD\u51FA\u4EF7\uFF01\u4E0A\u952F\u4E00\u5200\u5207\u5230\u5E95\uFF01",step2SawTitle:"\u7B2C 2 \u6B65 \u2022 \u6FC0\u5149\u5B9A\u4F4D\u4E00\u5200\u5207",step2SawSub:"\u5728\u539F\u77F3\u4E0A\u62D6\u52A8\u8C03\u6574\u5207\u5272\u7EA2\u7EBF\uFF01\u907F\u5F00\u5185\u90E8\u7EA2\u8272\u6697\u88C2\u7EB9\uFF0C\u7CBE\u51C6\u4FDD\u4F4F\u5B8C\u6574\u6B27\u6CCA\u706B\u5F69\u6838\u5FC3\uFF01",holdToSaw:"\u26A1 \u542F\u52A8\u91D1\u521A\u77F3\u5706\u952F\u4E00\u5200\u5207\u5F00\uFF01",step3PolishTitle:"\u7B2C 3 \u6B65 \u2022 \u7F8A\u6BDB\u8F6E\u629B\u5149\u8D77\u83B9",step3PolishSub:"\u5728\u5207\u9762\u4E0A\u6765\u56DE\u6253\u78E8\u629B\u5149\uFF0C\u892A\u53BB\u952F\u75D5\uFF0C\u8BA9\u9ED1\u6B27\u6CCA\u7EFD\u653E\u955C\u9762\u7EA7\u732B\u773C\u6CFC\u5F69\uFF01",polishProgress:"\u955C\u9762\u629B\u5149\u5EA6",finishAppraiseBtn:"\u{1F50D} \u9001\u4EA4\u6743\u5A01\u9274\u5B9D\u4EEA\u5B9A\u7EA7",certHeader:"\u56FD\u9645\u6B27\u6CCA\u4E0E\u5B9D\u77F3\u5B66\u6743\u5A01\u9274\u5B9A\u8BC1\u4E66",bodyTone:"\u5E95\u8272\u9ED1\u5EA6",fireBrilliance:"\u53D8\u5F69\u706B\u5F69\u5EA6",cutPrecision:"\u5200\u5DE5\u5B8C\u6574\u5EA6",costPaid:"\u6BDB\u6599\u672C\u91D1",netProfit:"\u51C0\u8D5A\u76C8\u4E8F",mountTitle:"\u9009\u62E9\u73E0\u5B9D\u9576\u5D4C\u5DE5\u827A\u5E76\u9001\u62CD",auctionBtn:"\u{1F528} \u843D\u69CC\u62CD\u5356\u53D8\u73B0",museumStoreBtn:"\u{1F3DB}\uFE0F \u653E\u5165\u73CD\u5B9D\u9986\u6536\u95E8\u7968",flipRevealWin:"\u{1F9E0} \u795E\u7EA7\u9003\u9876\uFF01\u4E70\u5BB6\u5F53\u573A\u5207\u5F00\u5168\u662F\u5E9F\u7802\uFF0C\u771F\u5B9E\u4EF7\u503C\u4EC5",flipRevealLoss:"\u{1F631} \u62CD\u65AD\u5927\u817F\uFF01\u4E70\u5BB6\u4E00\u5200\u5207\u51FA\u6781\u54C1\u6B27\u6CCA\uFF0C\u771F\u5B9E\u66B4\u6DA8\u5230",museumIncomeBanner:"\u9547\u9986\u85CF\u54C1\u6BCF\u65E5\u95E8\u7968\u5206\u7EA2\uFF1A",collectTicketsBtn:"\u9886\u53D6\u95E8\u7968\u6536\u76CA",emptyMuseum:"\u5C55\u67DC\u6682\u7A7A\uFF01\u5207\u51FA\u9AD8\u54C1\u7EA7\u6B27\u6CCA\u540E\u53EF\u653E\u5165\u5C55\u9986\uFF0C\u6BCF\u5929\u8EBA\u8D5A\u95E8\u7968\u5206\u7EA2\u5E76\u70B9\u4EAE\u5168\u56FE\u9274\u3002",sellFromMuseum:"\u64A4\u5C55\u53D8\u73B0",shopTorch:"\u5F3A\u5149\u7A7F\u900F\u9274\u5B9D\u624B\u7535",shopTorchDesc:"\u63D0\u5347\u900F\u5149\u63A2\u8272\u6E05\u6670\u5EA6\uFF0C\u66F4\u5BB9\u6613\u8BC6\u7834\u201C\u76AE\u8584\u8089\u7A7A\u201D\u5047\u8272\u5E26\u3002",shopSaw:"\u7EA2\u5916\u7EBF\u7CBE\u5BC6\u91D1\u521A\u952F",shopSawDesc:"\u66F4\u6E05\u6670\u900F\u89C6\u5185\u90E8\u6697\u88C2\u8D70\u5411\uFF0C\u5E76\u63D0\u5347\u5B8C\u7F8E\u5207\u5DE5\u6EA2\u4EF7\u52A0\u6210\u3002",shopCharm:"\u8001\u6C5F\u6E56\u780D\u4EF7\u6C14\u573A",shopCharmDesc:"\u5927\u5E45\u63D0\u9AD8\u539F\u77F3\u780D\u4EF7\u6210\u529F\u7387\uFF0C\u5E76\u8BA9\u56F4\u89C2\u5BCC\u8C6A\u76F2\u62CD\u51FA\u4EF7\u6BCF\u7EA7 +12%\u3002",paywallTitle:"\u89E3\u9501\u300A\u6B27\u6CCA\u5927\u5E08\u4E70\u65AD\u7248\u300B",paywallSub:"\u96F6\u5F3A\u5236\u5F39\u7A97\u5E7F\u544A \u2022 \u96F6\u5957\u8DEF\u8BA2\u9605 \u2022 \u4E00\u676F\u5976\u8336\u94B1\u6C38\u4E45\u4E70\u65AD",paywallPerk1:"\u89E3\u9501\u5168\u90E8 5 \u5927\u4E16\u754C\u4F20\u5947\u77FF\u533A\uFF08\u58A8\u897F\u54E5\u706B\u5C71\u706B\u6B27\u6CCA\u3001\u7EA6\u74E6\u661F\u4E91\u6838\u3001\u5929\u5916\u9668\u77F3\u5751\uFF09",paywallPerk2:"\u89E3\u9501 18K \u6EE1\u94BB\u540A\u5760\u4E0E\u82CF\u5BCC\u6BD4\u4F20\u4E16\u7687\u51A0\u9576\u5D4C\uFF08\u6700\u9AD8 2.65 \u500D\u62CD\u5356\u6EA2\u4EF7\uFF09",paywallPerk3:"\u6269\u5EFA\u7687\u5BB6\u73CD\u5B9D\u9986\u5C55\u5385\u4E0A\u9650 + \u652F\u6301\u72EC\u7ACB\u5F00\u53D1\u8005\u6301\u7EED\u66F4\u65B0\uFF01",unlockPriceBtn:"\u4E00\u6B21\u6027\u4E70\u65AD\u5B8C\u6574\u7248 \u2014 $2.99",restoreBtn:"\u6062\u590D\u5DF2\u8D2D\u9879\u76EE",laterBtn:"\u7EE7\u7EED\u514D\u8D39\u7545\u73A9\u524D\u4E24\u7AE0"}};G();J();var me=z("Haptics",{web:()=>Promise.resolve().then(()=>(pe(),ue)).then(o=>new o.HapticsWeb)});var ee=class{ctx=null;muted=!1;lastGrindTime=0;ensureCtx(){if(this.muted)return null;if(!this.ctx){let e=window.AudioContext||window.webkitAudioContext;e&&(this.ctx=new e)}return this.ctx&&this.ctx.state==="suspended"&&this.ctx.resume().catch(()=>{}),this.ctx}async pulse(e="light"){try{let s={light:T.Light,medium:T.Medium,heavy:T.Heavy};await me.impact({style:s[e]})}catch{navigator.vibrate&&navigator.vibrate(e==="heavy"?45:e==="medium"?20:8)}}playSpray(){let e=this.ensureCtx();if(!e)return;let t=e.createBuffer(1,e.sampleRate*.22,e.sampleRate),i=t.getChannelData(0);for(let l=0;l<i.length;l++)i[l]=(Math.random()*2-1)*Math.exp(-l/(e.sampleRate*.08));let a=e.createBufferSource();a.buffer=t;let r=e.createBiquadFilter();r.type="bandpass",r.frequency.value=3400,r.Q.value=1.4;let n=e.createGain();n.gain.value=.28,a.connect(r).connect(n).connect(e.destination),a.start(),this.pulse("light")}playGrindTick(e=1){let s=performance.now();if(s-this.lastGrindTime<45)return;this.lastGrindTime=s;let t=this.ensureCtx();if(!t)return;let i=.055,a=t.createBuffer(1,Math.floor(t.sampleRate*i),t.sampleRate),r=a.getChannelData(0);for(let u=0;u<r.length;u++)r[u]=(Math.random()*2-1)*.65;let n=t.createBufferSource();n.buffer=a;let l=t.createBiquadFilter();l.type="bandpass",l.frequency.value=1100+Math.random()*900*e,l.Q.value=2.6;let m=t.createGain();m.gain.setValueAtTime(.18,t.currentTime),m.gain.exponentialRampToValueAtTime(.01,t.currentTime+i),n.connect(l).connect(m).connect(t.destination),n.start(),this.pulse("light")}playSawSlice(){let e=this.ensureCtx();if(!e)return;let s=e.currentTime,t=e.createOscillator();t.type="sawtooth",t.frequency.setValueAtTime(320,s),t.frequency.linearRampToValueAtTime(780,s+.45),t.frequency.exponentialRampToValueAtTime(140,s+.68);let i=e.createGain();i.gain.setValueAtTime(.02,s),i.gain.linearRampToValueAtTime(.22,s+.35),i.gain.exponentialRampToValueAtTime(.001,s+.72),t.connect(i).connect(e.destination),t.start(s),t.stop(s+.74),setTimeout(()=>this.pulse("heavy"),420)}playPolishTick(){let e=performance.now();if(e-this.lastGrindTime<65)return;this.lastGrindTime=e;let s=this.ensureCtx();if(!s)return;let t=s.currentTime,i=s.createOscillator();i.type="sine",i.frequency.setValueAtTime(520+Math.random()*240,t);let a=s.createGain();a.gain.setValueAtTime(.06,t),a.gain.exponentialRampToValueAtTime(.001,t+.06),i.connect(a).connect(s.destination),i.start(t),i.stop(t+.065)}playSparkleChime(e){let s=this.ensureCtx();if(!s)return;(e==="jackpot"?[523.25,659.25,783.99,1046.5,1318.5,1567.98]:e==="high"?[523.25,659.25,783.99,1046.5]:[392,349.23]).forEach((i,a)=>{let r=s.currentTime+a*.075,n=s.createOscillator();n.type=e==="low"?"triangle":"sine",n.frequency.setValueAtTime(i,r);let l=s.createGain();l.gain.setValueAtTime(.16,r),l.gain.exponentialRampToValueAtTime(.001,r+.42),n.connect(l).connect(s.destination),n.start(r),n.stop(r+.45)}),this.pulse(e==="jackpot"?"heavy":"medium")}playGavel(){let e=this.ensureCtx();if(!e)return;let s=e.currentTime,t=e.createOscillator();t.type="triangle",t.frequency.setValueAtTime(190,s),t.frequency.exponentialRampToValueAtTime(52,s+.14);let i=e.createGain();i.gain.setValueAtTime(.35,s),i.gain.exponentialRampToValueAtTime(.001,s+.16),t.connect(i).connect(e.destination),t.start(s),t.stop(s+.17),this.pulse("medium")}},f=new ee;var U=class{canvas;ctx;boulder=null;stage="inspect";rafId=0;time=0;isWet=!1;wetWashAnim=0;sprayFlash=0;droplets=[];pointerDown=!1;pointerInside=!1;pointerX=.52;pointerY=.48;windows=[];sawAngle=.15;sawOffset=0;splitAnim=0;isSliced=!1;polishAmount=0;mountingId="loose";hintText="";hasInteracted=!1;shakeTime=0;particles=[];onWindowOpened;onPolishChanged;onWetSprayed;rockPoly=[];constructor(e){this.canvas=e;let s=e.getContext("2d");if(!s)throw new Error("Canvas 2D unsupported");this.ctx=s,this.bindEvents(),this.loop=this.loop.bind(this),this.rafId=requestAnimationFrame(this.loop)}destroy(){cancelAnimationFrame(this.rafId)}setBoulder(e,s){this.boulder=e,this.stage=s,this.isWet=!1,this.wetWashAnim=0,this.sprayFlash=0,this.droplets=[],this.windows=[],this.sawAngle=(e?e.seed%100/100-.5:0)*.9,this.sawOffset=0,this.splitAnim=0,this.isSliced=!1,this.polishAmount=0,this.mountingId="loose",this.particles=[],this.buildPolygon(),(s==="polish"||s==="appraised")&&(this.isSliced=!0,this.splitAnim=1,s==="appraised"&&(this.polishAmount=100))}sprayWater(){if(!this.boulder)return;this.isWet=!0,this.sprayFlash=1,f.playSpray();let{width:e,height:s}=this.getLogicalSize(),t=e/2,i=s/2;for(let n=0;n<75;n++){let l=e*.88+(Math.random()-.5)*18,m=s*.86+(Math.random()-.5)*18,u=t+(Math.random()-.5)*150,d=i+(Math.random()-.5)*130,p=14+Math.random()*14;this.particles.push({x:l,y:m,vx:(u-l)/p,vy:(d-m)/p,gravity:.09,life:0,maxLife:p+14,color:n%3===0?"#e0f2fe":n%3===1?"#38bdf8":"#7dd3fc",size:2.5+Math.random()*3.8})}for(let n=0;n<26;n++)this.particles.push({x:t+(Math.random()-.5)*110,y:i+(Math.random()-.5)*90,vx:(Math.random()-.5)*3.2,vy:1.2+Math.random()*2.5,gravity:.14,life:0,maxLife:28+Math.random()*16,color:"#a89078",size:3+Math.random()*3});this.droplets=[];for(let n=0;n<22;n++){let l=Math.random()*Math.PI*2,m=Math.sqrt(Math.random())*.76;this.droplets.push({nx:Math.cos(l)*m,ny:Math.sin(l)*m,r:2.5+Math.random()*4.2,slideSpeed:6e-4+Math.random()*.0012})}let a=this.boulder.seamHintStrength,r=a>=.52?"strong":a>=.24?"faint":"none";this.onWetSprayed?.(r)}triggerSawSlice(e){if(this.isSliced)return;f.playSawSlice(),this.shakeTime=36;let{width:s,height:t}=this.getLogicalSize();for(let r=0;r<65;r++){let n=(Math.random()-.5)*180,l=s/2+Math.cos(this.sawAngle)*n,m=t/2+Math.sin(this.sawAngle)*n;this.particles.push({x:l,y:m,vx:(Math.random()-.5)*7.5,vy:(Math.random()-.5)*7.5-1.5,gravity:.14,life:0,maxLife:32+Math.random()*25,color:Math.random()<.6?"#fbbf24":"#f97316",size:2+Math.random()*3.2})}let i=0,a=()=>{if(i++,this.splitAnim=Math.min(1,i/28),i<28)requestAnimationFrame(a);else{this.isSliced=!0;let r=this.boulder?.trueSpecies;r&&f.playSparkleChime(r.rarity==="SSS"||r.rarity==="S"?"jackpot":r.rarity==="DUD"?"low":"high"),e()}};requestAnimationFrame(a)}computeCutScore(e){if(!this.boulder)return{precision:1,hitFracture:!1};let s=Math.abs(this.sawOffset-this.boulder.coreOffsetY),t=Math.abs(this.sawAngle-this.boulder.fractureAngle);for(;t>Math.PI;)t=Math.abs(t-Math.PI);let i=this.boulder.hasFracture&&t<.28&&e<4,a=Math.max(.58,1.06-s*.95+(e-1)*.04);return{precision:Math.min(1.18,i?a*.72:a),hitFracture:i}}buildPolygon(){this.rockPoly=[];let e=this.boulder?this.boulder.seed:42,s=this.boulder?this.boulder.crustRoughness:.5,t=18;for(let i=0;i<t;i++){let a=i/t*Math.PI*2,n=.84+(Math.sin(e*.13+i*2.37)*.5+Math.cos(e*.07+i*4.1)*.5)*.15*s;this.rockPoly.push({a,r:n})}}getLogicalSize(){let e=this.canvas.getBoundingClientRect(),s=Math.max(260,e.width||340),t=Math.max(200,e.height||235),i=Math.min(window.devicePixelRatio||1,2);return(this.canvas.width!==Math.round(s*i)||this.canvas.height!==Math.round(t*i))&&(this.canvas.width=Math.round(s*i),this.canvas.height=Math.round(t*i)),this.ctx.setTransform(i,0,0,i,0,0),{width:s,height:t}}bindEvents(){let e=(t,i)=>{let a=this.canvas.getBoundingClientRect();this.pointerX=Math.max(0,Math.min(1,(t-a.left)/Math.max(1,a.width))),this.pointerY=Math.max(0,Math.min(1,(i-a.top)/Math.max(1,a.height)))};this.canvas.addEventListener("pointerenter",()=>{this.pointerInside=!0}),this.canvas.addEventListener("pointerleave",()=>{this.pointerDown||(this.pointerInside=!1)}),this.canvas.addEventListener("pointerdown",t=>{this.pointerInside=!0,this.pointerDown=!0,this.hasInteracted=!0,this.canvas.setPointerCapture(t.pointerId),e(t.clientX,t.clientY),this.handleInteract(!0)}),this.canvas.addEventListener("pointermove",t=>{this.pointerInside=!0,e(t.clientX,t.clientY),this.pointerDown&&this.handleInteract(!1)});let s=()=>{this.pointerDown=!1};this.canvas.addEventListener("pointerup",s),this.canvas.addEventListener("pointercancel",s)}handleInteract(e){if(!this.boulder)return;let{width:s,height:t}=this.getLogicalSize(),i=s/2,a=t/2,r=Math.min(s,t)*.35,n=this.pointerX*s,l=this.pointerY*t,m=(n-i)/r,u=(l-a)/r,d=Math.hypot(m,u);if(this.stage==="grind"&&d<.88){let p=this.windows.find(c=>Math.hypot(c.nx-m,c.ny-u)<.36);if(!p&&this.windows.length<3&&(e||this.windows.every(c=>c.rubProgress>=1))&&(p={nx:m,ny:u,radius:.25,rubProgress:.25},this.windows.push(p)),p){let c=p.rubProgress>=1;if(p.rubProgress=Math.min(1,p.rubProgress+(e?.22:.13)),f.playGrindTick(1.2),this.spawnSparks(n,l,"#cbd5e1","#fb923c",5),!c&&p.rubProgress>=1){let h=this.boulder.windowSpecies;f.playSparkleChime(h.rarity==="DUD"?"low":"high"),this.onWindowOpened?.(this.windows.filter(b=>b.rubProgress>=.95).length)}}}else this.stage==="saw"&&!this.isSliced?(this.sawAngle=Math.atan2(l-a,n-i),this.sawOffset=Math.max(-.28,Math.min(.28,(l-a)/(r*2.2)))):this.stage==="polish"&&d<.95&&this.polishAmount<100&&(this.polishAmount=Math.min(100,this.polishAmount+(e?8:3.2)),f.playPolishTick(),this.spawnSparks(n,l,"#fef08a","#38bdf8",3),this.onPolishChanged?.(Math.round(this.polishAmount)))}spawnSparks(e,s,t,i,a){for(let r=0;r<a;r++)this.particles.push({x:e,y:s,vx:(Math.random()-.5)*4.5,vy:(Math.random()-.5)*4.5-.9,gravity:.12,life:0,maxLife:18+Math.random()*14,color:Math.random()<.5?t:i,size:1.8+Math.random()*2.4})}traceBoulderPath(e,s,t,i){e.beginPath(),this.rockPoly.forEach((a,r)=>{let n=s+Math.cos(a.a)*i*a.r,l=t+Math.sin(a.a)*i*a.r;r===0?e.moveTo(n,l):e.lineTo(n,l)}),e.closePath()}drawOpalOrGeodeInterior(e,s,t,i,a,r){let n=e.createRadialGradient(s-i*.2,t-i*.2,i*.05,s,t,i);n.addColorStop(0,a.bodyColor),n.addColorStop(1,"#05070e"),e.fillStyle=n,e.beginPath(),e.arc(s,t,i,0,Math.PI*2),e.fill(),e.save(),e.beginPath(),e.arc(s,t,i*.96,0,Math.PI*2),e.clip();let l=this.time*.025,[m,u,d,p]=a.palette;if(a.patternType==="potch")for(let c=0;c<24;c++){e.fillStyle=c%2===0?m:u,e.globalAlpha=.24;let h=s+Math.sin(c*3.1)*i*.65,b=t+Math.cos(c*2.7)*i*.65;e.beginPath(),e.arc(h,b,i*(.06+c%4*.03),0,Math.PI*2),e.fill()}else if(a.patternType==="geode_crystal"){["#cbd5e1",u,"#f8fafc",p].forEach((b,v)=>{e.strokeStyle=b,e.lineWidth=i*.055,e.globalAlpha=.75,e.beginPath(),e.arc(s,t,i*(.92-v*.06),0,Math.PI*2),e.stroke()}),e.globalAlpha=1,e.fillStyle="#090514",e.beginPath(),e.arc(s,t,i*.66,0,Math.PI*2),e.fill();let h=22;for(let b=0;b<h;b++){let v=b/h*Math.PI*2,w=i*.72,C=i*(.24+b%3*.09),M=.16,x=s+Math.cos(v-M)*w,E=t+Math.sin(v-M)*w,W=s+Math.cos(v+M)*w,A=t+Math.sin(v+M)*w,g=s+Math.cos(v)*C,y=t+Math.sin(v)*C,S=.55+.45*Math.sin(l*2.4+b*1.3);e.fillStyle=b%3===0?m:b%3===1?u:d,e.globalAlpha=.65+S*.32,e.beginPath(),e.moveTo(x,E),e.lineTo(g,y),e.lineTo(W,A),e.closePath(),e.fill(),e.strokeStyle="#ffffff",e.globalAlpha=S*.55,e.lineWidth=1.1,e.stroke()}}else if(a.patternType==="harlequin"||a.patternType==="broadflash"){let c=a.patternType==="harlequin"?6:4,h=i*1.8/c;for(let b=-c;b<=c;b++)for(let v=-c;v<=c;v++){let w=s+b*h*.75+v%2*h*.35,C=t+v*h*.75;if(Math.hypot(w-s,C-t)>i*.95)continue;let M=Math.sin(l*2.1+b*.9+v*1.2),x=Math.abs(b*3+v*5)%4;e.fillStyle=[m,u,d,p][x],e.globalAlpha=Math.max(.18,.55+M*.42),e.save(),e.translate(w,C),e.rotate(.35+(b-v)*.12),e.beginPath(),e.moveTo(0,-h*.48),e.lineTo(h*.44,0),e.lineTo(0,h*.48),e.lineTo(-h*.44,0),e.closePath(),e.fill(),e.restore()}}else if(a.patternType==="galaxy"||a.patternType==="ribbon")for(let c=0;c<16;c++){let h=l*.9+c/16*Math.PI*2;e.strokeStyle=[m,u,d,p][c%4],e.lineWidth=i*.13,e.globalAlpha=.52+.3*Math.sin(l*2+c),e.beginPath(),e.arc(s+Math.cos(h)*i*.18,t+Math.sin(h)*i*.18,i*(.22+c%5*.13),h,h+1.55),e.stroke()}else for(let c=0;c<48;c++){let h=c*2.39996,b=Math.sqrt(c/48)*i*.88,v=s+Math.cos(h)*b,w=t+Math.sin(h)*b,C=.35+.65*Math.abs(Math.sin(l*2.5+c));e.fillStyle=[m,u,d,p][c%4],e.globalAlpha=C,e.beginPath(),e.arc(v,w,i*.055,0,Math.PI*2),e.fill()}if(r<98){let c=(100-r)/100*.62;e.fillStyle=`rgba(203, 213, 225, ${c*.55})`,e.fillRect(s-i,t-i,i*2,i*2),e.strokeStyle=`rgba(241, 245, 249, ${c})`,e.lineWidth=1.4;for(let h=-i;h<i;h+=9)e.beginPath(),e.moveTo(s-i,t+h),e.lineTo(s+i,t+h+14),e.stroke()}if(r>25){let c=(r-25)/75*.55,h=e.createLinearGradient(s-i*.6,t-i*.7,s+i*.2,t+i*.1);h.addColorStop(0,`rgba(255,255,255,${c})`),h.addColorStop(.5,"rgba(255,255,255,0.05)"),h.addColorStop(1,"rgba(255,255,255,0)"),e.fillStyle=h,e.beginPath(),e.ellipse(s-i*.22,t-i*.28,i*.52,i*.28,-.45,0,Math.PI*2),e.fill()}e.restore()}loop(){this.rafId=requestAnimationFrame(this.loop),this.time++,this.isWet&&this.wetWashAnim<1&&(this.wetWashAnim=Math.min(1,this.wetWashAnim+.06)),this.sprayFlash>0&&(this.sprayFlash=Math.max(0,this.sprayFlash-.05));let{width:e,height:s}=this.getLogicalSize(),t=this.ctx;t.clearRect(0,0,e,s);let i=t.createRadialGradient(e/2,s/2,20,e/2,s/2,e*.75);if(i.addColorStop(0,"#171d2e"),i.addColorStop(1,"#090c14"),t.fillStyle=i,t.fillRect(0,0,e,s),!this.boulder)return;t.save(),this.shakeTime>0&&(this.shakeTime--,t.translate((Math.random()-.5)*7,(Math.random()-.5)*7));let a=e/2,r=s/2,n=Math.min(e,s)*.36,l=P.find(u=>u.id===this.boulder.zoneId)||P[0];if(this.isSliced||this.splitAnim>0){let u=this.stage==="saw"?this.splitAnim*16:0;this.traceBoulderPath(t,a,r+u*.2,n*1.02),t.fillStyle=l.crustPalette[0],t.fill(),t.lineWidth=4,t.strokeStyle=l.crustPalette[1],t.stroke(),this.stage==="appraised"&&this.mountingId!=="loose"&&(t.save(),t.strokeStyle=this.mountingId==="royal_tiara"?"#fde047":this.mountingId==="gold_pendant"?"#f59e0b":"#e2e8f0",t.lineWidth=8,t.beginPath(),t.arc(a,r,n*this.boulder.coreRadiusRatio+10,0,Math.PI*2),t.stroke(),t.restore());let d=n*Math.max(.42,this.boulder.coreRadiusRatio*1.15);this.drawOpalOrGeodeInterior(t,a+this.boulder.coreOffsetX*n*.35,r+this.boulder.coreOffsetY*n*.35,d,this.boulder.trueSpecies,this.stage==="saw"?38:this.polishAmount)}else{t.save(),this.traceBoulderPath(t,a,r,n);let u=t.createLinearGradient(a-n,r-n,a+n,r+n);if(this.isWet?(u.addColorStop(0,"#1e293b"),u.addColorStop(.55,"#0f172a"),u.addColorStop(1,"#020617")):(u.addColorStop(0,"#8c7a6b"),u.addColorStop(.6,l.crustPalette[0]),u.addColorStop(1,l.crustPalette[1])),t.fillStyle=u,t.fill(),t.lineWidth=this.isWet?3.5:2.5,t.strokeStyle=this.isWet?"rgba(125, 211, 252, 0.45)":"rgba(255,255,255,0.14)",t.stroke(),t.clip(),this.wetWashAnim<1){let c=(1-this.wetWashAnim)*.42;t.fillStyle=`rgba(214, 199, 178, ${c})`,t.fillRect(a-n,r-n,n*2,n*2)}t.strokeStyle=this.isWet?"rgba(148, 163, 184, 0.22)":"rgba(0,0,0,0.32)",t.lineWidth=2;for(let c=0;c<7;c++){let h=(c-3)*n*.25;t.beginPath(),t.moveTo(a-n,r+h),t.quadraticCurveTo(a,r+h+(c%2?1:-1)*18,a+n,r+h-8),t.stroke()}let d=this.boulder.windowSpecies,p=this.isWet?Math.max(.22,this.boulder.seamHintStrength*1.15):this.boulder.seamHintStrength*.18;if(p>.14){t.save();let c=.65+.35*Math.sin(this.time*.08);t.strokeStyle=d.rarity==="DUD"?"#64748b":d.palette[0],t.shadowColor=d.rarity==="DUD"?"transparent":d.palette[1],t.shadowBlur=this.isWet?12:0,t.globalAlpha=Math.min(.95,p*c),t.lineWidth=this.isWet?5.5:2,t.beginPath(),t.moveTo(a-n*.62,r+n*.12),t.bezierCurveTo(a-14,r-22,a+20,r+18,a+n*.58,r-n*.18),t.stroke(),this.isWet&&this.boulder.seamHintStrength>=.45&&d.rarity!=="DUD"&&(t.strokeStyle=d.palette[2],t.lineWidth=3,t.beginPath(),t.moveTo(a-n*.4,r+n*.32),t.quadraticCurveTo(a+8,r+16,a+n*.44,r+n*.08),t.stroke()),t.restore()}if(this.isWet){let c=t.createLinearGradient(a-n*.7,r-n*.8,a+n*.2,r);c.addColorStop(0,`rgba(224, 242, 254, ${.32*this.wetWashAnim})`),c.addColorStop(.5,"rgba(56, 189, 248, 0.06)"),c.addColorStop(1,"rgba(0, 0, 0, 0)"),t.fillStyle=c,t.beginPath(),t.ellipse(a-n*.18,r-n*.28,n*.62,n*.3,-.35,0,Math.PI*2),t.fill();for(let h of this.droplets){h.ny+=h.slideSpeed,h.ny>.75&&(h.ny=-.68);let b=a+h.nx*n,v=r+h.ny*n;t.fillStyle="rgba(125, 211, 252, 0.55)",t.beginPath(),t.arc(b,v,h.r,0,Math.PI*2),t.fill(),t.fillStyle="#ffffff",t.beginPath(),t.arc(b-h.r*.3,v-h.r*.3,h.r*.32,0,Math.PI*2),t.fill()}}if(this.stage==="inspect"){let c=.5+Math.cos(this.time*.03)*.16,h=.5+Math.sin(this.time*.04)*.12,b=(this.pointerInside?this.pointerX:c)*e,v=(this.pointerInside?this.pointerY:h)*s,w=n*.54,C=a+this.boulder.coreOffsetX*n*.9,M=r+this.boulder.coreOffsetY*n*.9,x=Math.max(0,1-Math.hypot(b-C,v-M)/(n*.85)),E=t.createRadialGradient(b,v,3,b,v,w),W=d.rarity==="DUD"?"#818cf8":d.palette[0],A=Math.min(.95,(.2+this.boulder.seamHintStrength*.75)*(.45+x*.75)*(this.isWet?1.25:.85));E.addColorStop(0,W),E.addColorStop(.45,`rgba(139, 92, 246, ${A*.55})`),E.addColorStop(1,"rgba(0,0,0,0)"),t.globalCompositeOperation="screen",t.fillStyle=E,t.beginPath(),t.arc(b,v,w,0,Math.PI*2),t.fill(),t.globalCompositeOperation="source-over"}for(let c of this.windows){let h=a+c.nx*n,b=r+c.ny*n,v=c.radius*n*(.45+.55*c.rubProgress);t.save(),t.beginPath(),t.arc(h,b,v,0,Math.PI*2),t.clip(),this.drawOpalOrGeodeInterior(t,h,b,v*1.15,this.boulder.windowSpecies,85),t.restore(),t.strokeStyle=c.rubProgress>=1?"#fde047":"#e2e8f0",t.lineWidth=2.4,t.beginPath(),t.arc(h,b,v,0,Math.PI*2),t.stroke()}if(this.stage==="saw"&&this.boulder.hasFracture){t.save(),t.strokeStyle="rgba(244, 63, 94, 0.72)",t.setLineDash([5,5]),t.lineWidth=2.6;let c=this.boulder.fractureAngle;t.beginPath(),t.moveTo(a-Math.cos(c)*n*.78,r-Math.sin(c)*n*.78),t.lineTo(a+Math.cos(c)*n*.78,r+Math.sin(c)*n*.78),t.stroke(),t.restore()}if(t.restore(),this.stage==="inspect"){let c=.5+Math.cos(this.time*.03)*.16,h=.5+Math.sin(this.time*.04)*.12,b=(this.pointerInside?this.pointerX:c)*e,v=(this.pointerInside?this.pointerY:h)*s;t.save(),t.strokeStyle="rgba(192, 132, 252, 0.75)",t.lineWidth=1.8,t.setLineDash([4,4]),t.beginPath(),t.arc(b,v,n*.42,0,Math.PI*2),t.stroke(),t.restore()}if(this.stage==="saw"){t.save();let c=-Math.sin(this.sawAngle)*this.sawOffset*n,h=Math.cos(this.sawAngle)*this.sawOffset*n;t.strokeStyle="#ef4444",t.shadowColor="#ef4444",t.shadowBlur=10,t.lineWidth=2.8,t.beginPath(),t.moveTo(a+c-Math.cos(this.sawAngle)*n*1.18,r+h-Math.sin(this.sawAngle)*n*1.18),t.lineTo(a+c+Math.cos(this.sawAngle)*n*1.18,r+h+Math.sin(this.sawAngle)*n*1.18),t.stroke(),t.restore()}}if(this.sprayFlash>0&&(t.fillStyle=`rgba(125, 211, 252, ${this.sprayFlash*.22})`,t.fillRect(0,0,e,s)),this.hintText&&!this.pointerDown&&(this.stage==="grind"&&this.windows.length===0||this.stage==="saw"&&!this.isSliced&&!this.hasInteracted||this.stage==="polish"&&this.polishAmount<6)){let u=a+Math.sin(this.time*.07)*n*.55,d=r+n*.22+Math.abs(Math.cos(this.time*.07))*6;t.save(),t.font="34px sans-serif",t.textAlign="center",t.textBaseline="middle",t.shadowColor="rgba(0,0,0,0.6)",t.shadowBlur=8,t.fillText("\u{1F446}",u,d),t.font="bold 13px sans-serif";let p=t.measureText(this.hintText).width+20;t.shadowBlur=0,t.fillStyle="rgba(9, 13, 22, 0.86)",t.fillRect(a-p/2,s-34,p,24),t.strokeStyle="#fbbf24",t.lineWidth=1.2,t.strokeRect(a-p/2,s-34,p,24),t.fillStyle="#fde047",t.fillText(this.hintText,a,s-22),t.restore()}for(let u=this.particles.length-1;u>=0;u--){let d=this.particles[u];if(d.life++,d.x+=d.vx,d.y+=d.vy,d.vy+=d.gravity,d.life>=d.maxLife){this.particles.splice(u,1);continue}t.globalAlpha=1-d.life/d.maxLife,t.fillStyle=d.color,t.beginPath(),t.arc(d.x,d.y,d.size,0,Math.PI*2),t.fill()}t.globalAlpha=1,t.restore()}};G();var se=z("Preferences",{web:()=>Promise.resolve().then(()=>(ve(),be)).then(o=>new o.PreferencesWeb)});var _="opal_rush_save_v1",ie={cash:320,day:1,profitStreak:0,unlockedZones:[1],masterPassOwned:!1,lang:"en",torchLevel:1,sawLevel:1,charmLevel:1,discoveredSpeciesIds:[],museumExhibits:[],unclaimedTickets:0,totalStonesCut:0,bestSingleSale:0};async function fe(){try{let{value:o}=await se.get({key:_});if(o)return{...ie,...JSON.parse(o)}}catch{let o=localStorage.getItem(_);if(o)try{return{...ie,...JSON.parse(o)}}catch{}}return{...ie}}async function ge(o){let e=JSON.stringify(o);try{await se.set({key:_,value:e})}catch{}try{localStorage.setItem(_,e)}catch{}}var ae={productId:"com.luckstone.opalrush.master_pass",priceDisplay:"$2.99",async purchaseMasterPass(){let o=window;if(o.OpalNativeBilling){let e=await o.OpalNativeBilling.purchase(this.productId);return{ok:e,message:e?"Master Lapidary Pass Unlocked!":"Purchase cancelled."}}return await new Promise(e=>setTimeout(e,450)),{ok:!0,message:"Master Lapidary Pass Unlocked (Sandbox Preview Mode)!"}},async restorePurchases(o){let e=window;return e.OpalNativeBilling?{restored:await e.OpalNativeBilling.restore()}:(await new Promise(s=>setTimeout(s,350)),{restored:o})}};var ye=!0,we=["DUD","C","B","A","S","SSS"],ne=class{root;save;tab="market";currentZoneId=1;marketLot=[];selectedMarketIdx=0;activeBoulder=null;paidCost=0;benchStage="grind";windowsOpenedCount=0;liveOffers=[];cutPrecision=1;hitFracture=!1;selectedMountingId="loose";workbenchCanvas=null;paywallOpen=!1;toastMsg="";toastTimer=0;constructor(e){this.root=e,this.init()}async init(){this.save=await fe(),ye&&(this.save.masterPassOwned=!0),this.marketLot=B(this.currentZoneId,this.save.torchLevel),this.render();let e=new URLSearchParams(window.location.search).get("shot");e&&this.applyStoreScreenshotScenario(e)}applyStoreScreenshotScenario(e){let s=new URLSearchParams(window.location.search);this.save.lang=s.get("lang")==="zh"?"zh":"en",this.save.cash=4860,this.save.day=23,this.save.profitStreak=6,this.save.totalStonesCut=41,this.save.bestSingleSale=18450,this.save.unlockedZones=[1,2,3],this.persist=async()=>{};let t=r=>O.find(n=>n.id===r),i=B(2,3),a=i[0];if(a.trueSpecies=t("lightning_harlequin"),a.windowSpecies=t("lightning_harlequin"),a.seamHintStrength=.82,a.coreRadiusRatio=.72,a.coreOffsetX=0,a.coreOffsetY=0,a.weightCarats=64.5,a.hasFracture=!0,a.fractureAngle=1.1,e==="market"){this.currentZoneId=2,this.marketLot=i,this.selectedMarketIdx=0,this.tab="market",this.render(),window.setTimeout(()=>this.workbenchCanvas?.sprayWater(),120);return}if(this.activeBoulder=a,this.paidCost=410,this.tab="bench",e==="grind"){this.benchStage="grind",this.windowsOpenedCount=2,this.render(),this.workbenchCanvas&&(this.workbenchCanvas.hintText="",this.workbenchCanvas.windows=[{nx:-.28,ny:-.12,radius:.27,rubProgress:1},{nx:.3,ny:.2,radius:.24,rubProgress:1}]),this.windowsOpenedCount=2,this.generateLiveBids(),this.syncGrindControls();return}if(e==="saw"){this.benchStage="saw",this.render(),this.workbenchCanvas&&(this.workbenchCanvas.hintText="",this.workbenchCanvas.sawAngle=-.35,this.workbenchCanvas.sawOffset=.02);return}if(e==="appraised"){this.benchStage="appraised",this.cutPrecision=1.08,this.hitFracture=!1,this.selectedMountingId="gold_pendant",this.render();return}e==="museum"&&(this.activeBoulder=null,this.tab="museum",this.save.discoveredSpeciesIds=O.filter((r,n)=>n%3!==2).map(r=>r.id),this.save.museumExhibits=[{uid:"m1",speciesId:"lightning_harlequin",grade:"SSS",appraisedValue:18450,dailyTicketYield:1568,mountingId:"gold_pendant",acquiredDay:19},{uid:"m2",speciesId:"dragons_breath",grade:"S",appraisedValue:7720,dailyTicketYield:656,mountingId:"silver_ring",acquiredDay:15},{uid:"m3",speciesId:"opalized_shell",grade:"A",appraisedValue:2140,dailyTicketYield:182,mountingId:"loose",acquiredDay:11}],this.save.unclaimedTickets=2406,this.render())}t(){return oe[this.save.lang]}showToast(e,s=3600){this.toastMsg=e,window.clearTimeout(this.toastTimer),this.renderToastOnly(),this.toastTimer=window.setTimeout(()=>{this.toastMsg="",this.renderToastOnly()},s)}renderToastOnly(){let e=this.root.querySelector(".toast-banner");if(e&&e.remove(),this.toastMsg){let s=document.createElement("div");s.className="toast-banner",s.textContent=this.toastMsg,this.root.appendChild(s)}}async persist(){await ge(this.save)}advanceDayAndTickets(){this.save.day+=1;let e=this.save.museumExhibits.reduce((s,t)=>s+t.dailyTicketYield,0);e>0&&(this.save.unclaimedTickets+=e)}computeRawGemValue(e){let s=.65+e.weightCarats/62*.75,t=.7+e.coreRadiusRatio*.85;return Math.max(12,Math.round(e.trueSpecies.baseValue*s*t))}computeFinalAppraisedValue(){if(!this.activeBoulder)return 0;let e=this.computeRawGemValue(this.activeBoulder),s=R.find(i=>i.id===this.selectedMountingId)||R[0],t=1+(this.save.charmLevel-1)*.08;return Math.round(e*this.cutPrecision*s.valueMultiplier*t)}generateLiveBids(){if(!this.activeBoulder)return;let s=this.activeBoulder.windowSpecies.baseValue*(.65+this.activeBoulder.weightCarats/70*.6),t=1+(this.save.charmLevel-1)*.12;this.liveOffers=N.map(i=>{let a=.82+Math.random()*.42,r=Math.max(Math.round(this.paidCost*.45),Math.round(s*.68*i.greedBias*a*t));return{bidderId:i.id,amount:r}}).sort((i,a)=>a.amount-i.amount)}destroyCanvas(){this.workbenchCanvas&&(this.workbenchCanvas.destroy(),this.workbenchCanvas=null)}mountCanvas(e,s){this.destroyCanvas();let t=this.root.querySelector("#opal-canvas");if(!t||!s)return;this.workbenchCanvas=new U(t),this.workbenchCanvas.setBoulder(s,e),this.workbenchCanvas.mountingId=this.selectedMountingId;let a=this.save.lang==="zh"?{grind:"\u6309\u4F4F\u9F20\u6807\u5728\u77F3\u5934\u4E0A\u6765\u56DE\u62D6\u52A8\uFF0C\u78E8\u5F00\u5929\u7A97",saw:"\u5728\u77F3\u5934\u4E0A\u62D6\u52A8\uFF0C\u8C03\u6574\u7EA2\u8272\u5207\u5272\u7EBF",polish:"\u5728\u5207\u9762\u4E0A\u6765\u56DE\u62D6\u52A8\u629B\u5149"}:{grind:"Hold & drag on the rock to grind a window",saw:"Drag on the rock to aim the red laser",polish:"Rub across the face to polish"};this.workbenchCanvas.hintText=a[e]||"",this.workbenchCanvas.onWindowOpened=r=>{this.windowsOpenedCount=r,this.generateLiveBids(),this.syncGrindControls()},this.workbenchCanvas.onPolishChanged=r=>{let n=this.root.querySelector("#polish-fill"),l=this.root.querySelector("#polish-pct"),m=this.root.querySelector("#btn-finish-polish");n&&(n.style.width=`${r}%`),l&&(l.textContent=`${r}%`),m&&r>=96&&(m.disabled=!1)}}syncGrindControls(){let e=this.root.querySelector("#grind-dynamic-panel");if(!e||!this.activeBoulder)return;let s=this.t(),t=this.save.lang==="zh";if(this.windowsOpenedCount===0){e.innerHTML=`<div style="font-size:12px;color:#94a3b8;text-align:center;padding:6px 0;">
+        \u{1F446} ${t?"\u76F4\u63A5\u5728\u4E0A\u65B9\u7070\u539F\u77F3\u4E0A\u6309\u4F4F\u6765\u56DE\u6469\u64E6\uFF0C\u78E8\u5F00\u7B2C\u4E00\u6247\u5929\u7A97\uFF01":"Rub directly on the rough boulder above to grind your first peek window!"}
+      </div>`;return}let i=this.liveOffers[0]??(this.generateLiveBids(),this.liveOffers[0]);if(!i)return;let a=this.liveOffers.map(r=>{let n=N.find(l=>l.id===r.bidderId);return`<div class="bidder-row">
+          <div class="bidder-left">
+            <span class="bidder-avatar">${n.avatar}</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:800;">${t?n.nameZh:n.nameEn} <span style="font-weight:500;color:#94a3b8;font-size:10.5px;">\u2022 ${t?n.titleZh:n.titleEn}</span></div>
+              <div class="bidder-quote">"${t?n.quoteWinZh:n.quoteWinEn}"</div>
+            </div>
+          </div>
+          <div style="font-weight:900;color:#fde047;font-size:14px;">$${r.amount.toLocaleString()}</div>
+        </div>`}).join("");e.innerHTML=`
+      <div class="bidders-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:900;color:#fbbf24;">${s.liveBidsTitle}</span>
+          <span style="font-size:11px;color:#94a3b8;">${s.costPaid}: $${this.paidCost}</span>
+        </div>
+        ${a}
+        <div class="btn-row">
+          <button class="btn btn-gold" id="btn-sell-uncut">${s.sellUncutBtn} $${i.amount.toLocaleString()}</button>
+        </div>
+        <button class="btn btn-opal" id="btn-go-saw">${s.proceedSawBtn}</button>
+      </div>
+    `,e.querySelector("#btn-sell-uncut")?.addEventListener("click",()=>{if(!this.activeBoulder)return;f.playGavel();let r=this.computeRawGemValue(this.activeBoulder),n=i.amount-this.paidCost;this.save.cash+=i.amount,this.save.profitStreak=n>=0?this.save.profitStreak+1:0,i.amount>this.save.bestSingleSale&&(this.save.bestSingleSale=i.amount),this.advanceDayAndTickets();let l=i.amount>=r?`${s.flipRevealWin} $${r.toLocaleString()}! (+$${n})`:`${s.flipRevealLoss} $${r.toLocaleString()}!`;this.activeBoulder=null,this.tab="market",this.marketLot=B(this.currentZoneId,this.save.torchLevel),this.selectedMarketIdx=0,this.persist(),this.render(),this.showToast(l,4600)}),e.querySelector("#btn-go-saw")?.addEventListener("click",()=>{this.benchStage="saw",this.render()})}render(){this.destroyCanvas();let e=this.t(),s=this.save.lang==="zh";this.root.innerHTML=`
+      <header class="hud-bar">
+        <div class="brand-block">
+          <div class="brand-title">\u{1F48E} ${e.appTitle}</div>
+          <div class="brand-sub">${e.appSub}</div>
+        </div>
+        <div class="hud-right">
+          <div class="cash-pill">$${this.save.cash.toLocaleString()}</div>
+          <button class="icon-chip" id="btn-lang">${s?"EN":"\u4E2D\u6587"}</button>
+          <button class="icon-chip" id="btn-mute">${f.muted?"\u{1F507}":"\u{1F50A}"}</button>
+          ${ye?"":`<button class="pro-chip ${this.save.masterPassOwned?"owned":""}" id="btn-pro">
+            ${this.save.masterPassOwned?`\u{1F451} ${e.proUnlocked}`:`\u2728 ${e.proBadge}`}
+          </button>`}
+        </div>
+      </header>
+
+      <div class="sub-hud">
+        <span>\u{1F4C5} ${s?`\u7B2C ${this.save.day} \u5929`:`${e.dayLabel} ${this.save.day}`} \u2022 \u26CF\uFE0F ${this.save.totalStonesCut} ${s?"\u5200":"Cuts"}</span>
+        <span>\u{1F525} ${e.streakLabel}: ${this.save.profitStreak} | \u{1F3C6} Best: $${this.save.bestSingleSale.toLocaleString()}</span>
+      </div>
+
+      <main class="screen-body" id="screen-body">
+        ${this.renderActiveTab()}
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn ${this.tab==="market"?"active":""}" data-tab="market">
+          <span style="font-size:18px;">\u{1FAA8}</span><span>${e.tabMarket}</span>
+        </button>
+        <button class="nav-btn ${this.tab==="bench"?"active":""}" data-tab="bench">
+          <span style="font-size:18px;">\u{1FA9A}</span><span>${e.tabBench}${this.activeBoulder?" \u2022":""}</span>
+        </button>
+        <button class="nav-btn ${this.tab==="museum"?"active":""}" data-tab="museum">
+          <span style="font-size:18px;">\u{1F3DB}\uFE0F</span><span>${e.tabMuseum}${this.save.unclaimedTickets>0?" \u{1F4B0}":""}</span>
+        </button>
+        <button class="nav-btn ${this.tab==="shop"?"active":""}" data-tab="shop">
+          <span style="font-size:18px;">\u{1F526}</span><span>${e.tabShop}</span>
+        </button>
+      </nav>
+
+      ${this.paywallOpen?this.renderPaywallModal():""}
+    `,this.renderToastOnly(),this.bindGlobalHandlers(),this.bindTabSpecificHandlers()}renderActiveTab(){if(this.tab==="market")return this.renderStepper(1)+this.renderMarketTab();if(this.tab==="bench"){let e={inspect:1,grind:2,saw:3,polish:4,appraised:5};return(this.activeBoulder?this.renderStepper(e[this.benchStage]):"")+this.renderBenchTab()}return this.tab==="museum"?this.renderMuseumTab():this.renderShopTab()}renderStepper(e){let t=this.save.lang==="zh"?["\u9009\u77F3","\u64E6\u7A97","\u5207\u5272","\u629B\u5149","\u9274\u5B9A"]:["Pick","Peek","Saw","Polish","Appraise"];return`<div class="stepper">${t.map((i,a)=>{let r=a+1,l=`<div class="step-dot ${r<e?"done":r===e?"current":""}"><div class="num">${r<e?"\u2713":r}</div><span>${i}</span></div>`;return a<t.length-1?l+'<div class="step-line"></div>':l}).join("")}</div>`}renderMarketTab(){let e=this.t(),s=this.save.lang==="zh",t=P.find(d=>d.id===this.currentZoneId)||P[0],i=this.marketLot[this.selectedMarketIdx]||this.marketLot[0],a=i?i.haggledPrice??i.askingPrice:0,r=P.map(d=>{let p=this.save.unlockedZones.includes(d.id)&&(!d.isPremium||this.save.masterPassOwned);return`<button class="zone-pill ${d.id===this.currentZoneId?"active":""} ${p?"":"locked"}" data-zone="${d.id}">
+        <span>${d.badge}</span>
+        <span>${s?d.nameZh:d.nameEn}</span>
+        ${p?"":"<span>\u{1F512}</span>"}
+      </button>`}).join(""),n=t.isPremium&&!this.save.masterPassOwned,l=!this.save.unlockedZones.includes(t.id);if(n||l)return`
+        <div class="zone-strip">${r}</div>
+        <div class="canvas-card" style="text-align:center;padding:26px 16px;">
+          <div style="font-size:44px;">${t.badge}</div>
+          <div style="font-size:17px;font-weight:900;margin-top:4px;">${s?t.nameZh:t.nameEn}</div>
+          <div style="font-size:12px;color:#2dd4bf;font-weight:700;">${s?t.regionZh:t.regionEn}</div>
+          <p style="font-size:12.5px;color:#94a3b8;line-height:1.5;">${s?t.descZh:t.descEn}</p>
+          ${n?`<button class="btn btn-opal" id="btn-unlock-pro-zone">\u{1F451} ${e.proZoneBtn}</button>`:`<button class="btn btn-gold" id="btn-unlock-cash-zone" ${this.save.cash<t.unlockCashRequired?"disabled":""}>
+                  \u{1F513} ${e.lockedZoneBtn} ($${t.unlockCashRequired.toLocaleString()})
+                </button>`}
+        </div>
+      `;let m=this.marketLot.map((d,p)=>{let c=d.haggledPrice??d.askingPrice;return`<div class="boulder-card ${p===this.selectedMarketIdx?"selected":""} ${d.sellerWalked?"walked":""}" data-bidx="${p}">
+          <div class="rock-emoji">\u{1FAA8}</div>
+          <div style="font-size:11px;font-weight:700;">#${p+1} Rough</div>
+          <div class="rock-weight">${d.weightCarats} ct</div>
+          <div class="rock-price">$${c}</div>
+        </div>`}).join(""),u=this.save.cash<35?`<button class="btn btn-emerald" id="btn-bailout">\u26CF\uFE0F ${s?"\u53BB\u6EAA\u8FB9\u514D\u8D39\u6DD8\u788E\u77FF\u56DE\u8840 (+$90)":"Pan Creek Tailings for Emergency Cash (+$90)"}</button>`:"";return`
+      <div class="zone-strip">${r}</div>
+      <div class="canvas-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">\u{1F526} ${e.torchHint}</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="opal-canvas"></canvas>
+          <div class="canvas-overlay-top">
+            <span class="overlay-tag">${s?t.nameZh:t.nameEn}</span>
+            <span class="overlay-tag">${i.weightCarats} ct</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-spray">${e.sprayWater}</button>
+          <button class="btn btn-secondary" id="btn-refresh-lot">\u{1F504} ${e.refreshLot} ($15)</button>
+        </div>
+      </div>
+
+      <div class="boulder-grid">${m}</div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-haggle" ${i.haggleLocked||i.sellerWalked?"disabled":""}>
+          ${e.haggleBtn}
+        </button>
+        <button class="btn btn-gold btn-pulse" id="btn-buy-stone" ${i.sellerWalked||this.save.cash<a?"disabled":""}>
+          \u{1F48E} ${e.buyStone} ($${a})
+        </button>
+      </div>
+      ${u}
+    `}renderBenchTab(){let e=this.t(),s=this.save.lang==="zh";if(!this.activeBoulder)return`<div class="canvas-card" style="text-align:center;padding:36px 16px;">
+        <div style="font-size:40px;">\u{1FA9A}</div>
+        <div style="font-size:15px;font-weight:800;margin-top:8px;">${s?"\u5207\u77F3\u53F0\u6682\u65E0\u539F\u77F3":"Workbench Empty"}</div>
+        <p style="font-size:12.5px;color:#94a3b8;">${s?"\u5148\u53BB\u3010\u6DD8\u539F\u77F3\u3011\u6253\u706F\u6311\u4E00\u5757\u5FC3\u4EEA\u7684\u6B27\u6CCA\u6216\u7D2B\u6676\u6D1E\u6BDB\u6599\u5427\uFF01":"Head to Rough Dig, inspect a boulder with your UV torch, and bring it here to cut!"}</p>
+        <button class="btn btn-gold" id="btn-jump-market">${e.tabMarket} \u2192</button>
+      </div>`;if(this.benchStage==="grind")return`
+        <div class="canvas-card">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#2dd4bf;">${e.step1GrindTitle}</div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${e.step1GrindSub}</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="opal-canvas"></canvas>
+            <div class="canvas-overlay-top">
+              <span class="overlay-tag">${e.windowsOpened}: ${this.windowsOpenedCount} / 3</span>
+              <span class="overlay-tag">${this.activeBoulder.weightCarats} ct</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="btn-skip-to-saw">\u{1FA9A} ${s?"\u4E0D\u5F00\u7A97\uFF0C\u76F4\u63A5\u76F2\u5207\u8D4C\u4E00\u628A\uFF01":"Skip Windows \u2014 Blind Cut Now!"}</button>
+        </div>
+        <div id="grind-dynamic-panel"></div>
+      `;if(this.benchStage==="saw")return`
+        <div class="canvas-card">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#f43f5e;">${e.step2SawTitle}</div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${e.step2SawSub}</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="opal-canvas"></canvas>
+            <div class="canvas-overlay-top">
+              <span class="overlay-tag">\u{1F534} ${s?"\u62D6\u52A8\u7EA2\u7EBF\u907F\u5F00\u865A\u7EBF\u6697\u88C2":"Drag laser to skirt crack"}</span>
+            </div>
+          </div>
+          <button class="btn btn-opal btn-pulse" id="btn-slice-now">${e.holdToSaw}</button>
+        </div>
+      `;if(this.benchStage==="polish")return`
+        <div class="canvas-card">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#fde047;">${e.step3PolishTitle}</div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${e.step3PolishSub}</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="opal-canvas"></canvas>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+            <span>\u2728 ${e.polishProgress}</span>
+            <span id="polish-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="polish-fill" style="width:0%"></div></div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-quick-buff">\u26A1 ${s?"\u4E00\u952E\u5FEB\u901F\u629B\u5149":"Quick Auto-Buff"}</button>
+            <button class="btn btn-gold" id="btn-finish-polish" disabled>${e.finishAppraiseBtn}</button>
+          </div>
+        </div>
+      `;let t=this.activeBoulder.trueSpecies,i=R.find(u=>u.id===this.selectedMountingId)||R[0],a=this.computeRawGemValue(this.activeBoulder),r=Math.round(a*i.craftCostRatio),n=this.computeFinalAppraisedValue(),l=n-this.paidCost-r,m=R.map(u=>{let d=we.indexOf(t.rarity)>=we.indexOf(u.minRarity),p=(u.id==="gold_pendant"||u.id==="royal_tiara")&&!this.save.masterPassOwned,c=Math.round(a*u.craftCostRatio);return`<div class="mount-option ${u.id===this.selectedMountingId?"active":""}" data-mount="${u.id}" data-prolock="${p}" data-rankok="${d}" style="${d?"":"opacity:0.4;"}">
+        <div style="font-weight:800;">${u.icon} ${s?u.nameZh:u.nameEn} ${p?"\u{1F512}":""}</div>
+        <div style="color:#fbbf24;margin-top:2px;">\xD7${u.valueMultiplier} ${c>0?`(Fee $${c})`:"(Free)"}</div>
+      </div>`}).join("");return`
+      <div class="canvas-card">
+        <div class="canvas-wrap" style="height:195px;">
+          <canvas id="opal-canvas"></canvas>
+          <div class="canvas-overlay-top">
+            <span class="overlay-tag">${s?t.nameZh:t.nameEn}</span>
+            <span class="overlay-tag">${this.activeBoulder.weightCarats} ct</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-top">
+          <div>
+            <div class="cert-label">${e.certHeader}</div>
+            <div style="font-size:15px;font-weight:900;margin-top:2px;">${s?t.nameZh:t.nameEn}</div>
+          </div>
+          <span class="grade-stamp grade-${t.rarity}">${t.rarity}</span>
+        </div>
+        <div style="font-size:11.5px;color:#94a3b8;">${s?t.loreZh:t.loreEn}</div>
+        <div class="cert-metrics">
+          <div class="metric-item"><span style="color:#94a3b8;">${e.bodyTone}:</span> <b>${t.toneCode}</b></div>
+          <div class="metric-item"><span style="color:#94a3b8;">${e.cutPrecision}:</span> <b>${Math.round(this.cutPrecision*100)}% ${this.hitFracture?"\u26A0\uFE0F":"\u2728"}</b></div>
+          <div class="metric-item"><span style="color:#94a3b8;">${e.costPaid}:</span> <b>$${(this.paidCost+r).toLocaleString()}</b></div>
+          <div class="metric-item"><span style="color:#94a3b8;">${e.netProfit}:</span> <b style="color:${l>=0?"#34d399":"#f43f5e"};">${l>=0?"+":""}$${l.toLocaleString()}</b></div>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-top:2px;">${e.mountTitle}</div>
+        <div class="mount-grid">${m}</div>
+
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn btn-gold" id="btn-gavel-sell">${e.auctionBtn} ($${n.toLocaleString()})</button>
+          ${t.rarity!=="DUD"?`<button class="btn btn-emerald" id="btn-exhibit-museum">${e.museumStoreBtn}</button>`:""}
+        </div>
+      </div>
+    `}renderMuseumTab(){let e=this.t(),s=this.save.lang==="zh",t=this.save.masterPassOwned?12:4,i=this.save.museumExhibits.reduce((n,l)=>n+l.dailyTicketYield,0),a=this.save.museumExhibits.length===0?`<div style="font-size:12px;color:#94a3b8;padding:14px;text-align:center;">${e.emptyMuseum}</div>`:this.save.museumExhibits.map((n,l)=>{let m=O.find(u=>u.id===n.speciesId);return`<div class="bidder-row">
+                <div>
+                  <div style="font-size:13px;font-weight:800;">\u{1F48E} ${s?m.nameZh:m.nameEn} <span class="grade-stamp grade-${n.grade}" style="font-size:10px;padding:1px 6px;">${n.grade}</span></div>
+                  <div style="font-size:11px;color:#34d399;">+$${n.dailyTicketYield}/${s?"\u5929":"day"} \u2022 Val: $${n.appraisedValue.toLocaleString()}</div>
+                </div>
+                <button class="icon-chip" data-sell-exhibit="${l}">${e.sellFromMuseum}</button>
+              </div>`}).join(""),r=O.map(n=>{let l=this.save.discoveredSpeciesIds.includes(n.id);return`<div class="codex-item ${l?"":"undiscovered"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:800;">${l?s?n.nameZh:n.nameEn:"??? Unknown Specimen"}</span>
+          <span class="grade-stamp grade-${n.rarity}" style="font-size:10px;padding:1px 5px;">${n.rarity}</span>
+        </div>
+        <div style="font-size:10.5px;color:#94a3b8;margin-top:4px;">
+          ${l?s?n.loreZh:n.loreEn:s?`\u4EA7\u81EA\u7B2C ${n.zoneId} \u77FF\u533A`:`Found in Mine Zone ${n.zoneId}`}
+        </div>
+      </div>`}).join("");return`
+      <div class="canvas-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:900;">\u{1F3DB}\uFE0F ${s?"\u79C1\u4EBA\u6B27\u6CCA\u4E0E\u6676\u6D1E\u535A\u7269\u9986":"Private Opal & Geode Hall"} (${this.save.museumExhibits.length}/${t})</div>
+            <div style="font-size:11.5px;color:#34d399;">${e.museumIncomeBanner} +$${i}/${s?"\u5929":"day"}</div>
+          </div>
+          <button class="btn btn-gold" style="flex:0 0 auto;padding:8px 12px;" id="btn-claim-tickets" ${this.save.unclaimedTickets<=0?"disabled":""}>
+            +$${this.save.unclaimedTickets}
+          </button>
+        </div>
+        ${a}
+      </div>
+
+      <div style="font-size:13px;font-weight:900;padding:4px 2px;">\u{1F4D6} ${s?"\u5168\u7403\u6B27\u6CCA\u4E0E\u6676\u6D1E\u5168\u56FE\u9274":"Gemological Codex"} (${this.save.discoveredSpeciesIds.length}/${O.length})</div>
+      <div class="codex-grid">${r}</div>
+    `}renderShopTab(){let e=this.t(),s=this.save.lang==="zh";return`
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${[{key:"torchLevel",icon:"\u{1F526}",title:e.shopTorch,desc:e.shopTorchDesc,lvl:this.save.torchLevel,cost:this.save.torchLevel*220},{key:"sawLevel",icon:"\u{1FA9A}",title:e.shopSaw,desc:e.shopSawDesc,lvl:this.save.sawLevel,cost:this.save.sawLevel*280},{key:"charmLevel",icon:"\u{1F920}",title:e.shopCharm,desc:e.shopCharmDesc,lvl:this.save.charmLevel,cost:this.save.charmLevel*250}].map(i=>`<div class="canvas-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:14px;font-weight:900;">${i.icon} ${i.title} <span style="color:#2dd4bf;">Lv.${i.lvl}</span></div>
+              <button class="btn btn-gold" style="flex:0 0 auto;padding:8px 14px;" data-upg="${i.key}" data-cost="${i.cost}" ${i.lvl>=6||this.save.cash<i.cost?"disabled":""}>
+                ${i.lvl>=6?"MAX":`$${i.cost}`}
+              </button>
+            </div>
+            <div style="font-size:12px;color:#94a3b8;">${i.desc}</div>
+          </div>`).join("")}
+      </div>
+    `}renderPaywallModal(){let e=this.t();return`
+      <div class="modal-backdrop" id="paywall-backdrop">
+        <div class="modal-sheet">
+          <div style="text-align:center;">
+            <div style="font-size:36px;">\u{1F451}\u{1F48E}</div>
+            <div style="font-size:18px;font-weight:900;margin-top:4px;">${e.paywallTitle}</div>
+            <div style="font-size:11.5px;color:#2dd4bf;font-weight:700;margin-top:3px;">${e.paywallSub}</div>
+          </div>
+          <div class="perk-item">\u{1F30B} ${e.paywallPerk1}</div>
+          <div class="perk-item">\u{1F48D} ${e.paywallPerk2}</div>
+          <div class="perk-item">\u{1F3DB}\uFE0F ${e.paywallPerk3}</div>
+          <button class="btn btn-opal" id="btn-confirm-iap" style="padding:13px;font-size:14px;">${e.unlockPriceBtn}</button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-restore-iap" style="font-size:11.5px;">${e.restoreBtn}</button>
+            <button class="btn btn-secondary" id="btn-close-iap" style="font-size:11.5px;">${e.laterBtn}</button>
+          </div>
+        </div>
+      </div>
+    `}bindGlobalHandlers(){this.root.querySelector("#btn-lang")?.addEventListener("click",()=>{this.save.lang=this.save.lang==="en"?"zh":"en",this.persist(),this.render()}),this.root.querySelector("#btn-mute")?.addEventListener("click",()=>{f.muted=!f.muted,this.render()}),this.root.querySelector("#btn-pro")?.addEventListener("click",()=>{this.save.masterPassOwned||(this.paywallOpen=!0,this.render())}),this.root.querySelectorAll(".nav-btn").forEach(e=>{e.addEventListener("click",()=>{let s=e.dataset.tab;s&&(this.tab=s,this.render())})}),this.root.querySelector("#btn-close-iap")?.addEventListener("click",()=>{this.paywallOpen=!1,this.render()}),this.root.querySelector("#btn-confirm-iap")?.addEventListener("click",async()=>{let e=await ae.purchaseMasterPass();if(e.ok){this.save.masterPassOwned=!0;for(let s of[3,4,5])this.save.unlockedZones.includes(s)||this.save.unlockedZones.push(s);this.paywallOpen=!1,f.playSparkleChime("jackpot"),await this.persist(),this.render(),this.showToast(e.message)}}),this.root.querySelector("#btn-restore-iap")?.addEventListener("click",async()=>{let e=await ae.restorePurchases(this.save.masterPassOwned);this.showToast(e.restored?"Master Lapidary Pass Restored!":"No previous purchase found on this account.")})}bindTabSpecificHandlers(){let e=this.t(),s=this.save.lang==="zh";if(this.tab==="market"){this.root.querySelectorAll(".zone-pill").forEach(i=>{i.addEventListener("click",()=>{let a=Number(i.dataset.zone);this.currentZoneId=a,this.marketLot=B(a,this.save.torchLevel),this.selectedMarketIdx=0,this.render()})}),this.root.querySelector("#btn-unlock-pro-zone")?.addEventListener("click",()=>{this.paywallOpen=!0,this.render()}),this.root.querySelector("#btn-unlock-cash-zone")?.addEventListener("click",()=>{let i=P.find(a=>a.id===this.currentZoneId);this.save.cash>=i.unlockCashRequired&&(this.save.cash-=i.unlockCashRequired,this.save.unlockedZones.push(i.id),f.playSparkleChime("high"),this.persist(),this.render())});let t=this.marketLot[this.selectedMarketIdx];t&&this.root.querySelector("#opal-canvas")&&(this.mountCanvas("inspect",t),this.workbenchCanvas&&(this.workbenchCanvas.onWetSprayed=i=>{let a=this.root.querySelector("#btn-spray");a&&(a.innerHTML=s?"\u{1F4A6} \u5DF2\u51B2\u5237\u663E\u8272\uFF08\u518D\u55B7\u4E00\u6B21\uFF09":"\u{1F4A6} Washed & Wet (Spray Again)",a.style.borderColor="#38bdf8",a.style.color="#7dd3fc"),i==="strong"?this.showToast(s?"\u{1F4A6} \u6D6E\u571F\u51B2\u51C0\uFF01\u8868\u76AE\u6D6E\u73B0\u5F3A\u70C8\u5F69\u8679\u77FF\u8109\uFF08\u53EF\u80FD\u5927\u6DA8\uFF0C\u4E5F\u5C0F\u5FC3\u76AE\u8584\u5047\u8C61\uFF09\uFF01":"\u{1F4A6} Clay washed off! Vivid color bar exposed on the seam!"):i==="faint"?this.showToast(s?"\u{1F4A6} \u6D6E\u571F\u51B2\u51C0\uFF01\u9690\u7EA6\u53EF\u89C1\u5FAE\u5F31\u77FF\u7EBF\uFF0C\u5FEB\u62D6\u52A8\u7D2B\u5149\u624B\u7535\u627E\u53D1\u5149\u6838\u5FC3\uFF01":"\u{1F4A6} Clay washed off! Faint mineral trace \u2014 sweep UV Torch to locate the core!"):this.showToast(s?"\u{1F4A6} \u6D6E\u571F\u51B2\u51C0\uFF01\u8868\u76AE\u4E4C\u9ED1\u65E0\u8272\u5E26\u2014\u2014\u8981\u4E48\u662F\u5E9F\u77F3\uFF0C\u8981\u4E48\u662F\u6DF1\u85CF\u4E0D\u9732\u7684\u9ED1\u9A6C\uFF01":"\u{1F4A6} Washed clean! Zero surface seam \u2014 barren potch or a deep hidden monster!")})),this.root.querySelectorAll(".boulder-card").forEach(i=>{i.addEventListener("click",()=>{this.selectedMarketIdx=Number(i.dataset.bidx),this.render()})}),this.root.querySelector("#btn-spray")?.addEventListener("click",()=>{this.workbenchCanvas?.sprayWater()}),this.root.querySelector("#btn-refresh-lot")?.addEventListener("click",()=>{this.save.cash<15||(this.save.cash-=15,this.marketLot=B(this.currentZoneId,this.save.torchLevel),this.selectedMarketIdx=0,this.persist(),this.render())}),this.root.querySelector("#btn-haggle")?.addEventListener("click",()=>{if(!t||t.haggleLocked)return;t.haggleLocked=!0;let i=Math.min(.86,.55+(this.save.charmLevel-1)*.08);Math.random()<i?(t.haggledPrice=Math.max(15,Math.round(t.askingPrice*.78)),f.playSparkleChime("high"),this.render(),this.showToast(`\u{1F91D} ${e.haggleSuccess} ($${t.haggledPrice})`)):(t.sellerWalked=!0,f.playSparkleChime("low"),this.render(),this.showToast(`\u{1F624} ${e.haggleWalked}`))}),this.root.querySelector("#btn-buy-stone")?.addEventListener("click",()=>{if(!t)return;let i=t.haggledPrice??t.askingPrice;this.save.cash<i||(this.save.cash-=i,this.paidCost=i,this.activeBoulder=t,this.benchStage="grind",this.windowsOpenedCount=0,this.liveOffers=[],this.selectedMountingId="loose",f.playGavel(),this.tab="bench",this.persist(),this.render(),this.showToast(s?"\u{1FAA8} \u539F\u77F3\u5DF2\u9001\u4E0A\u5207\u77F3\u53F0\uFF01\u6309\u4F4F\u9F20\u6807\u5728\u77F3\u5934\u4E0A\u6765\u56DE\u62D6\u52A8\uFF0C\u78E8\u5F00\u5929\u7A97\u770B\u989C\u8272":"\u{1FAA8} Rough is on the bench! Hold & drag on the rock to grind a peek window"))}),this.root.querySelector("#btn-bailout")?.addEventListener("click",()=>{this.save.cash+=90,this.advanceDayAndTickets(),f.playSparkleChime("high"),this.persist(),this.render()})}else if(this.tab==="bench"){if(this.root.querySelector("#btn-jump-market")?.addEventListener("click",()=>{this.tab="market",this.render()}),!this.activeBoulder)return;this.mountCanvas(this.benchStage,this.activeBoulder),this.benchStage==="grind"?(this.syncGrindControls(),this.root.querySelector("#btn-skip-to-saw")?.addEventListener("click",()=>{this.benchStage="saw",this.render()})):this.benchStage==="saw"?this.root.querySelector("#btn-slice-now")?.addEventListener("click",t=>{if(t.currentTarget.disabled=!0,!this.workbenchCanvas)return;let i=this.workbenchCanvas.computeCutScore(this.save.sawLevel);this.cutPrecision=i.precision,this.hitFracture=i.hitFracture,this.workbenchCanvas.triggerSawSlice(()=>{this.benchStage="polish",this.save.totalStonesCut+=1;let a=this.activeBoulder.trueSpecies.id;this.save.discoveredSpeciesIds.includes(a)||this.save.discoveredSpeciesIds.push(a),this.persist(),this.render()})}):this.benchStage==="polish"?(this.root.querySelector("#btn-quick-buff")?.addEventListener("click",()=>{this.workbenchCanvas&&(this.workbenchCanvas.polishAmount=100,f.playSparkleChime("high"),this.benchStage="appraised",this.render())}),this.root.querySelector("#btn-finish-polish")?.addEventListener("click",()=>{this.benchStage="appraised",f.playSparkleChime("high"),this.render()})):this.benchStage==="appraised"&&(this.root.querySelectorAll(".mount-option").forEach(t=>{t.addEventListener("click",()=>{if(t.dataset.rankok==="true"){if(t.dataset.prolock==="true"){this.paywallOpen=!0,this.render();return}this.selectedMountingId=t.dataset.mount||"loose",this.render()}})}),this.root.querySelector("#btn-gavel-sell")?.addEventListener("click",()=>{if(!this.activeBoulder)return;let t=R.find(n=>n.id===this.selectedMountingId),i=Math.round(this.computeRawGemValue(this.activeBoulder)*t.craftCostRatio),a=this.computeFinalAppraisedValue(),r=a-this.paidCost-i;this.save.cash=Math.max(0,this.save.cash-i+a),this.save.profitStreak=r>=0?this.save.profitStreak+1:0,a>this.save.bestSingleSale&&(this.save.bestSingleSale=a),this.advanceDayAndTickets(),f.playGavel(),this.activeBoulder=null,this.tab="market",this.marketLot=B(this.currentZoneId,this.save.torchLevel),this.selectedMarketIdx=0,this.persist(),this.render(),this.showToast(s?`\u{1F528} \u843D\u69CC\u6210\u4EA4 $${a.toLocaleString()}\uFF01\uFF08\u672C\u5355\u51C0\u5229 ${r>=0?"+":""}$${r.toLocaleString()}\uFF09`:`\u{1F528} SOLD at Gavel for $${a.toLocaleString()}! (Net ${r>=0?"+":""}$${r.toLocaleString()})`)}),this.root.querySelector("#btn-exhibit-museum")?.addEventListener("click",()=>{if(!this.activeBoulder)return;let t=this.save.masterPassOwned?12:4;if(this.save.museumExhibits.length>=t){this.save.masterPassOwned?this.showToast(s?"\u5C55\u67DC\u5DF2\u6EE1\uFF0C\u8BF7\u5148\u64A4\u5C55\u65E7\u85CF\u54C1\uFF01":"Museum hall full \u2014 auction an older piece first!"):(this.paywallOpen=!0,this.render());return}let i=this.computeFinalAppraisedValue(),a=Math.max(12,Math.round(i*.085));this.save.museumExhibits.push({uid:this.activeBoulder.uid,speciesId:this.activeBoulder.trueSpecies.id,grade:this.activeBoulder.trueSpecies.rarity,appraisedValue:i,dailyTicketYield:a,mountingId:this.selectedMountingId,acquiredDay:this.save.day}),this.advanceDayAndTickets(),f.playSparkleChime("jackpot"),this.activeBoulder=null,this.tab="museum",this.marketLot=B(this.currentZoneId,this.save.torchLevel),this.persist(),this.render()}))}else this.tab==="museum"?(this.root.querySelector("#btn-claim-tickets")?.addEventListener("click",()=>{let t=this.save.unclaimedTickets;t<=0||(this.save.cash+=t,this.save.unclaimedTickets=0,f.playSparkleChime("high"),this.persist(),this.render())}),this.root.querySelectorAll("[data-sell-exhibit]").forEach(t=>{t.addEventListener("click",()=>{let i=Number(t.dataset.sellExhibit),a=this.save.museumExhibits[i];a&&(this.save.cash+=a.appraisedValue,this.save.museumExhibits.splice(i,1),f.playGavel(),this.persist(),this.render())})})):this.tab==="shop"&&this.root.querySelectorAll("[data-upg]").forEach(t=>{t.addEventListener("click",()=>{let i=t.dataset.upg,a=Number(t.dataset.cost);this.save.cash<a||(this.save.cash-=a,this.save[i]+=1,f.playSparkleChime("high"),this.persist(),this.render())})})}};new ne(document.getElementById("app"));})();
+/*! Bundled license information:
+
+@capacitor/core/dist/index.js:
+  (*! Capacitor: https://capacitorjs.com/ - MIT License *)
+*/
+</script>
+</body>
+</html>

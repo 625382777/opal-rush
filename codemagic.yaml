@@ -1,0 +1,64 @@
+workflows:
+  ios-appstore-release:
+    name: Opal Rush iOS App Store Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: OpalRushASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.luckstone.opalrush
+      vars:
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+        # Optional: set your numeric Apple ID from App Store Connect -> App Information
+        APP_STORE_APP_ID: ""
+      xcode: latest
+      node: 22
+    cache:
+      cache_paths:
+        - ~/.npm
+        - ~/Library/Caches/org.swift.swiftpm
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm ci
+      - name: Build web bundle
+        script: |
+          npm run build
+      - name: Sync Capacitor iOS (Swift Package Manager)
+        script: |
+          npx cap sync ios
+      - name: Increment iOS build number
+        script: |
+          if [ -n "$APP_STORE_APP_ID" ]; then
+            LATEST_BUILD=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APP_ID" 2>/dev/null || echo "0")
+            NEW_BUILD=$(( ${LATEST_BUILD:-0} + 1 ))
+          else
+            NEW_BUILD=${CM_BUILD_NUMBER:-1}
+          fi
+          echo "Using CURRENT_PROJECT_VERSION=$NEW_BUILD"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*/CURRENT_PROJECT_VERSION = $NEW_BUILD/g" "$CM_BUILD_DIR/$XCODE_PROJECT/project.pbxproj"
+      - name: Apply App Store signing profiles
+        script: |
+          xcode-project use-profiles --project "$CM_BUILD_DIR/$XCODE_PROJECT"
+      - name: Build signed IPA for App Store
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false

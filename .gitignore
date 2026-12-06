@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.zip
+
+# Signing secrets — NEVER commit, back up offline instead
+release-keys/
+*.jks
+*.keystore
+*.p8
+android/keystore.properties
+android/local.properties
+
+# Build outputs
+android/app/build/
+android/build/
+android/.gradle/
+ios/App/build/
+build/
+store-assets/raw/
+*.aab
+*.apk
+*.ipa

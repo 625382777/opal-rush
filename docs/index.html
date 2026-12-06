@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opal Rush: Cut &amp; Appraise — Official Support</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #253352;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 36px 20px 64px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .meta code {
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #ffffff;
+    }
+    p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0 10px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+    .response-note {
+      font-size: 14px;
+      color: var(--accent-2);
+      margin: 8px 0 0;
+    }
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .faq-item:first-of-type {
+      border-top: none;
+      padding-top: 4px;
+    }
+    .faq-item:last-of-type {
+      padding-bottom: 0;
+    }
+    .faq-q {
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .faq-a {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+    a.link {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a.link:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Official Support &amp; App Information</div>
+      <h1>Opal Rush: Cut &amp; Appraise</h1>
+      <p class="subtitle">Crack Geodes &amp; Black Opals!</p>
+      <div class="badges">
+        <span class="badge green">100% Free</span>
+        <span class="badge">Zero Ads</span>
+        <span class="badge">No In-App Purchases</span>
+        <span class="badge">Offline-Friendly</span>
+      </div>
+      <p class="meta">Bundle ID: <code>com.luckstone.opalrush</code> &bull; Version: <code>1.0.0</code> &bull; Languages: English &amp; 中文</p>
+    </header>
+
+    <section id="support">
+      <h2>Contact &amp; Player Support</h2>
+      <p>
+        Need help with gameplay, encountered a bug, or want to share feedback for future mines and gem species?
+        You can submit a support ticket directly on our official issue tracker and follow updates anytime without sharing personal data.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/625382777/opal-rush/issues/new" target="_blank" rel="noopener noreferrer">Submit a Support Ticket / Bug Report</a>
+        <a class="btn btn-secondary" href="https://github.com/625382777/opal-rush/issues" target="_blank" rel="noopener noreferrer">View Existing Issues &amp; Replies</a>
+      </div>
+      <p class="response-note">Developer Support Response Time: Typically within 24&ndash;48 hours via the official issue tracker above.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions (FAQ)</h2>
+
+      <div class="faq-item">
+        <div class="faq-q">1. How do I cut geodes and Australian black opals?</div>
+        <p class="faq-a">
+          Follow the 5-step lapidary workbench pipeline:
+          (1) <strong>Spray Water</strong> to wash away desert clay;
+          (2) shine the <strong>UV Torch</strong> to inspect subsurface glow and trap zones;
+          (3) <strong>Grind up to 3 Peek Windows</strong> to reveal hidden fire;
+          (4) either accept a live dealer cash offer before cutting, or use the <strong>Diamond Saw</strong> carefully along safe lines to avoid stress fractures;
+          (5) <strong>Polish</strong> the cabochon to a mirror finish, earn a gem grade (DUD to SSS), and mount or exhibit it in your Museum!
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">2. How does save data work? Do I need an account?</div>
+        <p class="faq-a">
+          No login or account is required. All cash, unlocked mines, upgraded tools, certified gems, and museum exhibits are stored
+          <strong>100% locally on your device</strong> (iOS UserDefaults / local app storage). Your progress works completely offline and is never uploaded to any server.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">3. How do I switch between English and 中文?</div>
+        <p class="faq-a">
+          Tap the <strong>EN / 中文</strong> toggle button at the top-right corner of the game screen at any time to switch all menus, gem descriptions, and live dealer dialogue immediately.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">4. How can I reset or restore my game progress?</div>
+        <p class="faq-a">
+          Because saves live strictly on your device for maximum privacy, uninstalling and reinstalling the app clears all local progress and lets you start a fresh mining career from scratch. (Cloud sync is not enabled in v1.0 so we never track or collect user accounts.)
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <a class="link" href="./privacy-policy.html">Privacy Policy</a>
+        &nbsp;&bull;&nbsp;
+        <a class="link" href="https://github.com/625382777/opal-rush/issues" target="_blank" rel="noopener noreferrer">Support Tracker</a>
+      </p>
+      <p>&copy; 2026 Opal Rush: Cut &amp; Appraise (<code>com.luckstone.opalrush</code>)</p>
+    </footer>
+  </div>
+</body>
+</html>

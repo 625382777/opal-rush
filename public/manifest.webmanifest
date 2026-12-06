@@ -1,0 +1,18 @@
+{
+  "name": "Opal Rush: Cut & Appraise",
+  "short_name": "Opal Rush",
+  "description": "Hunt rough opals & geodes, grind peek windows, outsmart live bidders, slice open dazzling fire cores, and appraise museum-grade gems.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e17",
+  "theme_color": "#0b0e17",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
