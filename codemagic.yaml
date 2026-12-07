@@ -15,7 +15,7 @@ workflows:
         # Optional: set your numeric Apple ID from App Store Connect -> App Information
         APP_STORE_APP_ID: ""
       xcode: latest
-      node: 22
+      node: 24
     cache:
       cache_paths:
         - ~/.npm
