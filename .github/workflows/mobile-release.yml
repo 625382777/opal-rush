@@ -114,13 +114,33 @@ jobs:
         run: |
           IPA_FILE=$(find build/ios/ipa -name "*.ipa" | head -n 1)
           if [ -z "$IPA_FILE" ]; then
-            echo "ERROR: No .ipa found under build/ios/ipa"
+            echo "::error title=MissingIPA::No .ipa found under build/ios/ipa"
             exit 1
           fi
-          echo "Uploading $IPA_FILE to App Store Connect..."
-          app-store-connect publish --path "$IPA_FILE"
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          echo "Uploading $IPA_FILE via xcrun altool..."
+          set +e
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_FILE" \
+            --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID" 2>&1 | tee /tmp/altool_upload.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          rm -f "$KEY_FILE"
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            ERR_SUMMARY=$(grep -E "ERROR|ITMS-|NSLocalized|status|message|Unable|No suitable" /tmp/altool_upload.log | tail -n 8 | tr '\r\n' ' ' | cut -c1-900)
+            if [ -z "$ERR_SUMMARY" ]; then
+              ERR_SUMMARY=$(tail -n 10 /tmp/altool_upload.log | tr '\r\n' ' ' | cut -c1-900)
+            fi
+            echo "::error title=AltoolUploadFailed::$ERR_SUMMARY"
+            exit "$EXIT_CODE"
+          fi
 
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: opal-rush-ios-ipa
           path: build/ios/ipa/*.ipa
