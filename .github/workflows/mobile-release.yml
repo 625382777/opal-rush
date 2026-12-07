@@ -28,6 +28,10 @@ jobs:
           node-version: 22
           cache: npm
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install dependencies, build web & sync Capacitor iOS
         run: |
           npm ci
@@ -41,17 +45,24 @@ jobs:
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*/CURRENT_PROJECT_VERSION = $NEW_BUILD/g" "$XCODE_PROJECT/project.pbxproj"
 
       - name: Install Codemagic CLI tools
-        run: python3 -m pip install --upgrade codemagic-cli-tools
+        run: python -m pip install --upgrade pip codemagic-cli-tools
 
       - name: Initialize keychain & fetch App Store signing files
         run: |
+          if [ -z "$APP_STORE_CONNECT_ISSUER_ID" ] || [ -z "$APP_STORE_CONNECT_KEY_IDENTIFIER" ] || [ -z "$APP_STORE_CONNECT_PRIVATE_KEY" ]; then
+            echo "ERROR: Missing ASC_ISSUER_ID, ASC_KEY_ID, or ASC_PRIVATE_KEY in GitHub Repository Secrets."
+            exit 1
+          fi
+          export APP_STORE_CONNECT_ISSUER_ID=$(printf '%s' "$APP_STORE_CONNECT_ISSUER_ID" | tr -d ' \t\r\n')
+          export APP_STORE_CONNECT_KEY_IDENTIFIER=$(printf '%s' "$APP_STORE_CONNECT_KEY_IDENTIFIER" | tr -d ' \t\r\n')
+          export APP_STORE_CONNECT_PRIVATE_KEY=$(printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" | tr -d '\r')
           if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
-            echo "No CERTIFICATE_PRIVATE_KEY secret set; generating ephemeral RSA 2048 key for signing..."
-            CERT_KEY=$(openssl genrsa 2048 2>/dev/null)
-            echo "CERTIFICATE_PRIVATE_KEY<<EOF" >> $GITHUB_ENV
-            echo "$CERT_KEY" >> $GITHUB_ENV
-            echo "EOF" >> $GITHUB_ENV
-            export CERTIFICATE_PRIVATE_KEY="$CERT_KEY"
+            echo "No CERTIFICATE_PRIVATE_KEY secret set; generating ephemeral PKCS#1 RSA 2048 key..."
+            rm -f /tmp/cm_ephemeral_rsa /tmp/cm_ephemeral_rsa.pub
+            ssh-keygen -t rsa -b 2048 -m PEM -f /tmp/cm_ephemeral_rsa -q -N ""
+            export CERTIFICATE_PRIVATE_KEY=$(cat /tmp/cm_ephemeral_rsa)
+          else
+            export CERTIFICATE_PRIVATE_KEY=$(printf '%s\n' "$CERTIFICATE_PRIVATE_KEY" | tr -d '\r')
           fi
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
@@ -69,8 +80,13 @@ jobs:
       - name: Publish IPA to App Store Connect
         if: ${{ inputs.upload_to_app_store }}
         run: |
-          app-store-connect publish \
-            --path "build/ios/ipa/*.ipa"
+          IPA_FILE=$(find build/ios/ipa -name "*.ipa" | head -n 1)
+          if [ -z "$IPA_FILE" ]; then
+            echo "ERROR: No .ipa found under build/ios/ipa"
+            exit 1
+          fi
+          echo "Uploading $IPA_FILE to App Store Connect..."
+          app-store-connect publish --path "$IPA_FILE"
 
       - uses: actions/upload-artifact@v4
         with:
