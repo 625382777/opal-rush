@@ -17,6 +17,7 @@ android/.gradle/
 ios/App/build/
 build/
 store-assets/raw/
+store-assets/asc_*.py
 *.aab
 *.apk
 *.ipa

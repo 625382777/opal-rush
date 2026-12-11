@@ -26,9 +26,17 @@ type ActiveTab = 'market' | 'bench' | 'museum' | 'shop';
  * BILLING permission has been uploaded, so real Play Billing ships in v1.1.
  * Flip to false once Play Billing is wired into BillingService.
  */
-const FREE_LAUNCH = true;
+const FREE_LAUNCH = false;
 
 const RARITY_ORDER: RarityTier[] = ['DUD', 'C', 'B', 'A', 'S', 'SSS'];
+
+function getCollectorRank(cuts: number, discovered: number, L: (typeof STRINGS)['en']): string {
+  const score = cuts + discovered * 2;
+  if (score >= 45) return L.rankLegend;
+  if (score >= 22) return L.rankMaster;
+  if (score >= 8) return L.rankProspector;
+  return L.rankRookie;
+}
 
 class OpalRushApp {
   private root: HTMLElement;
@@ -49,6 +57,7 @@ class OpalRushApp {
   private selectedMountingId = 'loose';
 
   private workbenchCanvas: OpalWorkbenchCanvas | null = null;
+  private proPriceDisplay = BillingService.priceDisplay;
   private paywallOpen = false;
   private toastMsg = '';
   private toastTimer = 0;
@@ -65,11 +74,47 @@ class OpalRushApp {
       // Premium mines still unlock progressively with in-game cash.
       this.save.masterPassOwned = true;
     }
+    const shot = new URLSearchParams(window.location.search).get('shot');
+    if (!shot && this.save.activeSession?.boulder) {
+      this.activeBoulder = this.save.activeSession.boulder;
+      this.paidCost = this.save.activeSession.paidCost;
+      this.benchStage = this.save.activeSession.benchStage;
+      this.tab = 'bench';
+    }
     this.marketLot = generateMarketBoulders(this.currentZoneId, this.save.torchLevel);
     this.render();
 
-    const shot = new URLSearchParams(window.location.search).get('shot');
-    if (shot) this.applyStoreScreenshotScenario(shot);
+    if (shot) {
+      this.applyStoreScreenshotScenario(shot);
+    } else {
+      void BillingService.checkEntitlement().then((entitled) => {
+        if (entitled && !this.save.masterPassOwned) {
+          this.save.masterPassOwned = true;
+          for (const z of [3, 4, 5]) {
+            if (!this.save.unlockedZones.includes(z)) this.save.unlockedZones.push(z);
+          }
+          void this.persist();
+          this.render();
+        }
+      });
+      void BillingService.fetchProduct().then((info) => {
+        if (info.displayPrice) {
+          this.proPriceDisplay = info.displayPrice;
+          if (this.paywallOpen) this.render();
+        }
+      });
+      BillingService.listenEntitlementUpdates((owned) => {
+        if (owned && !this.save.masterPassOwned) {
+          this.save.masterPassOwned = true;
+          for (const z of [3, 4, 5]) {
+            if (!this.save.unlockedZones.includes(z)) this.save.unlockedZones.push(z);
+          }
+          this.paywallOpen = false;
+          void this.persist();
+          this.render();
+        }
+      });
+    }
   }
 
   /**
@@ -89,6 +134,18 @@ class OpalRushApp {
 
     const pick = (id: string) => GEM_SPECIES.find((g) => g.id === id)!;
     const zone2 = generateMarketBoulders(2, 3);
+
+    if (shot === 'pro') {
+      this.save.masterPassOwned = false;
+      this.currentZoneId = 2;
+      this.marketLot = zone2;
+      this.selectedMarketIdx = 0;
+      this.tab = 'market';
+      this.paywallOpen = true;
+      this.render();
+      return;
+    }
+
     const hero = zone2[0];
     hero.trueSpecies = pick('lightning_harlequin');
     hero.windowSpecies = pick('lightning_harlequin');
@@ -191,6 +248,13 @@ class OpalRushApp {
   }
 
   private async persist() {
+    this.save.activeSession = this.activeBoulder
+      ? {
+          boulder: this.activeBoulder,
+          paidCost: this.paidCost,
+          benchStage: this.benchStage
+        }
+      : null;
     await saveGameState(this.save);
   }
 
@@ -339,6 +403,7 @@ class OpalRushApp {
 
     host.querySelector('#btn-go-saw')?.addEventListener('click', () => {
       this.benchStage = 'saw';
+      this.persist();
       this.render();
     });
   }
@@ -475,13 +540,21 @@ class OpalRushApp {
       })
       .join('');
 
+    const canAffordAny = this.marketLot.some(
+      (b) => !b.sellerWalked && this.save.cash >= (b.haggledPrice ?? b.askingPrice)
+    );
+    const bonusHtml =
+      (this.save.lastBonusDay || 0) < this.save.day
+        ? `<button class="btn btn-emerald" id="btn-daily-bonus">🎁 ${L.dailyBonusBtn}</button>`
+        : '';
     const bailoutHtml =
-      this.save.cash < 35
+      !canAffordAny || this.save.cash < 35
         ? `<button class="btn btn-emerald" id="btn-bailout">⛏️ ${zh ? '去溪边免费淘碎矿回血 (+$90)' : 'Pan Creek Tailings for Emergency Cash (+$90)'}</button>`
         : '';
 
     return `
       <div class="zone-strip">${zonesHtml}</div>
+      ${bonusHtml}
       <div class="canvas-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:12px;font-weight:800;color:#cbd5e1;">🔦 ${L.torchHint}</span>
@@ -682,12 +755,14 @@ class OpalRushApp {
       </div>`;
     }).join('');
 
+    const rankLabel = getCollectorRank(this.save.totalStonesCut, this.save.discoveredSpeciesIds.length, L);
     return `
       <div class="canvas-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <div style="font-size:13px;font-weight:900;">🏛️ ${zh ? '私人欧泊与晶洞博物馆' : 'Private Opal & Geode Hall'} (${this.save.museumExhibits.length}/${maxSlots})</div>
             <div style="font-size:11.5px;color:#34d399;">${L.museumIncomeBanner} +$${dailyTotal}/${zh ? '天' : 'day'}</div>
+            <div style="margin-top:4px;"><span id="collector-rank-pill" class="overlay-tag" style="display:inline-block;">🎖️ ${rankLabel}</span></div>
           </div>
           <button class="btn btn-gold" style="flex:0 0 auto;padding:8px 12px;" id="btn-claim-tickets" ${this.save.unclaimedTickets <= 0 ? 'disabled' : ''}>
             +$${this.save.unclaimedTickets}
@@ -765,7 +840,7 @@ class OpalRushApp {
           <div class="perk-item">🌋 ${L.paywallPerk1}</div>
           <div class="perk-item">💍 ${L.paywallPerk2}</div>
           <div class="perk-item">🏛️ ${L.paywallPerk3}</div>
-          <button class="btn btn-opal" id="btn-confirm-iap" style="padding:13px;font-size:14px;">${L.unlockPriceBtn}</button>
+          <button class="btn btn-opal" id="btn-confirm-iap" style="padding:13px;font-size:14px;">${L.unlockPriceBtn.replace('$2.99', this.proPriceDisplay)}</button>
           <div class="btn-row">
             <button class="btn btn-secondary" id="btn-restore-iap" style="font-size:11.5px;">${L.restoreBtn}</button>
             <button class="btn btn-secondary" id="btn-close-iap" style="font-size:11.5px;">${L.laterBtn}</button>
@@ -822,14 +897,26 @@ class OpalRushApp {
         await this.persist();
         this.render();
         this.showToast(res.message);
+      } else if (res.message) {
+        this.showToast(res.message);
       }
     });
 
     this.root.querySelector('#btn-restore-iap')?.addEventListener('click', async () => {
+      const L = this.t();
       const res = await BillingService.restorePurchases(this.save.masterPassOwned);
-      this.showToast(
-        res.restored ? 'Master Lapidary Pass Restored!' : 'No previous purchase found on this account.'
-      );
+      if (res.restored) {
+        this.save.masterPassOwned = true;
+        for (const z of [3, 4, 5]) {
+          if (!this.save.unlockedZones.includes(z)) this.save.unlockedZones.push(z);
+        }
+        this.paywallOpen = false;
+        await this.persist();
+        this.render();
+        this.showToast(L.restoreToast);
+      } else {
+        this.showToast(res.message || L.noRestoreToast);
+      }
     });
   }
 
@@ -846,6 +933,16 @@ class OpalRushApp {
           this.selectedMarketIdx = 0;
           this.render();
         });
+      });
+
+      this.root.querySelector('#btn-daily-bonus')?.addEventListener('click', () => {
+        if ((this.save.lastBonusDay || 0) >= this.save.day) return;
+        this.save.lastBonusDay = this.save.day;
+        this.save.cash += 60;
+        sfx.playSparkleChime('high');
+        this.persist();
+        this.render();
+        this.showToast(L.dailyBonusToast);
       });
 
       this.root.querySelector('#btn-unlock-pro-zone')?.addEventListener('click', () => {
@@ -960,6 +1057,10 @@ class OpalRushApp {
       this.root.querySelector('#btn-bailout')?.addEventListener('click', () => {
         this.save.cash += 90;
         this.advanceDayAndTickets();
+        if (!this.marketLot.some((b) => !b.sellerWalked)) {
+          this.marketLot = generateMarketBoulders(this.currentZoneId, this.save.torchLevel);
+          this.selectedMarketIdx = 0;
+        }
         sfx.playSparkleChime('high');
         this.persist();
         this.render();
@@ -977,6 +1078,7 @@ class OpalRushApp {
         this.syncGrindControls();
         this.root.querySelector('#btn-skip-to-saw')?.addEventListener('click', () => {
           this.benchStage = 'saw';
+          this.persist();
           this.render();
         });
       } else if (this.benchStage === 'saw') {
@@ -1003,12 +1105,14 @@ class OpalRushApp {
           this.workbenchCanvas.polishAmount = 100;
           sfx.playSparkleChime('high');
           this.benchStage = 'appraised';
+          this.persist();
           this.render();
         });
 
         this.root.querySelector('#btn-finish-polish')?.addEventListener('click', () => {
           this.benchStage = 'appraised';
           sfx.playSparkleChime('high');
+          this.persist();
           this.render();
         });
       } else if (this.benchStage === 'appraised') {
@@ -1053,6 +1157,17 @@ class OpalRushApp {
 
         this.root.querySelector('#btn-exhibit-museum')?.addEventListener('click', () => {
           if (!this.activeBoulder) return;
+          const mount =
+            JEWELRY_SETTINGS.find((m) => m.id === this.selectedMountingId) || JEWELRY_SETTINGS[0];
+          const fee = Math.round(this.computeRawGemValue(this.activeBoulder) * mount.craftCostRatio);
+          if (fee > 0 && this.save.cash < fee) {
+            this.showToast(
+              zh
+                ? '现金不足以支付镶嵌工费，请改选免费裸石戒面或直接拍卖变现！'
+                : 'Not enough cash for mounting fee — select Loose Cabochon (Free) or auction directly!'
+            );
+            return;
+          }
           const maxSlots = this.save.masterPassOwned ? 12 : 4;
           if (this.save.museumExhibits.length >= maxSlots) {
             if (!this.save.masterPassOwned) {
@@ -1062,6 +1177,9 @@ class OpalRushApp {
               this.showToast(zh ? '展柜已满，请先撤展旧藏品！' : 'Museum hall full — auction an older piece first!');
             }
             return;
+          }
+          if (fee > 0) {
+            this.save.cash -= fee;
           }
           const val = this.computeFinalAppraisedValue();
           const yieldPerDay = Math.max(12, Math.round(val * 0.085));

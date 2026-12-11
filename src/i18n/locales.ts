@@ -62,7 +62,15 @@ export const STRINGS = {
     paywallPerk3: 'Expanded VIP Museum Hall + Support an Indie Developer Directly!',
     unlockPriceBtn: 'Unlock Full Game — $2.99',
     restoreBtn: 'Restore Purchases',
-    laterBtn: 'Keep Playing Free Trial'
+    laterBtn: 'Keep Playing Free Trial',
+    dailyBonusBtn: 'Claim Daily Prospecting Stipend (+$60)',
+    dailyBonusToast: 'Claimed +$60 Daily Prospecting Stipend!',
+    restoreToast: 'Master Lapidary Pass Restored!',
+    noRestoreToast: 'No previous purchase found on this account.',
+    rankRookie: 'Rookie Digger',
+    rankProspector: 'Outback Prospector',
+    rankMaster: 'Master Lapidary',
+    rankLegend: 'Opal Legend'
   },
   zh: {
     appTitle: '欧泊一刀暴富',
@@ -125,6 +133,14 @@ export const STRINGS = {
     paywallPerk3: '扩建皇家珍宝馆展厅上限 + 支持独立开发者持续更新！',
     unlockPriceBtn: '一次性买断完整版 — $2.99',
     restoreBtn: '恢复已购项目',
-    laterBtn: '继续免费畅玩前两章'
+    laterBtn: '继续免费畅玩前两章',
+    dailyBonusBtn: '领取今日矿区勘探补贴 (+$60)',
+    dailyBonusToast: '已领取今日 +$60 勘探补贴！',
+    restoreToast: '已恢复《欧泊大师买断版》权益！',
+    noRestoreToast: '当前账号未检测到历史购买记录。',
+    rankRookie: '见习采矿工',
+    rankProspector: '荒原探矿师',
+    rankMaster: '切石大师',
+    rankLegend: '传奇欧泊王'
   }
 };

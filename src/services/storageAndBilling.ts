@@ -1,6 +1,14 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { Lang } from '../i18n/locales';
-import { RarityTier } from '../data/gems';
+import { RarityTier, RoughBoulder } from '../data/gems';
+import type { BenchStage } from '../render/opalCanvas';
+
+export interface ActiveBenchSession {
+  boulder: RoughBoulder;
+  paidCost: number;
+  benchStage: BenchStage;
+}
 
 export interface MuseumExhibit {
   uid: string;
@@ -27,6 +35,8 @@ export interface PlayerSaveState {
   unclaimedTickets: number;
   totalStonesCut: number;
   bestSingleSale: number;
+  lastBonusDay?: number;
+  activeSession?: ActiveBenchSession | null;
 }
 
 const SAVE_KEY = 'opal_rush_save_v1';
@@ -45,7 +55,9 @@ export const DEFAULT_SAVE: PlayerSaveState = {
   museumExhibits: [],
   unclaimedTickets: 0,
   totalStonesCut: 0,
-  bestSingleSale: 0
+  bestSingleSale: 0,
+  lastBonusDay: 0,
+  activeSession: null
 };
 
 export async function loadGameState(): Promise<PlayerSaveState> {
@@ -81,45 +93,130 @@ export async function saveGameState(state: PlayerSaveState): Promise<void> {
   }
 }
 
+interface StoreKitNativePlugin {
+  getProduct(options: { productId: string }): Promise<{
+    available: boolean;
+    id: string;
+    displayName?: string;
+    description?: string;
+    displayPrice?: string;
+  }>;
+  purchase(options: {
+    productId: string;
+  }): Promise<{ status: 'purchased' | 'cancelled' | 'pending'; productId?: string; transactionId?: string }>;
+  restorePurchases(): Promise<{ entitledProductIds: string[] }>;
+  getEntitlements(): Promise<{ entitledProductIds: string[] }>;
+  addListener(
+    eventName: 'entitlementUpdated',
+    listenerFunc: (data: { entitledProductIds: string[] }) => void
+  ): Promise<{ remove: () => Promise<void> }>;
+}
+
+const StoreKit = registerPlugin<StoreKitNativePlugin>('StoreKit');
+
+function isNativeIos(): boolean {
+  try {
+    return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
+  } catch {
+    return false;
+  }
+}
+
+function isQaMock(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('qa') === '1';
+}
+
 /**
- * Store-compliant Non-Consumable IAP Service ("Master Lapidary Pass" - $2.99)
- * Ready to bind RevenueCat (`Purchases.purchasePackage`) or `cordova-plugin-purchase`
- * when Google Play / App Store merchant keys are configured.
+ * StoreKit 2 Non-Consumable IAP Service ("Master Lapidary Pass" - $2.99)
  */
 export const BillingService = {
   productId: 'com.luckstone.opalrush.master_pass',
   priceDisplay: '$2.99',
 
-  async purchaseMasterPass(): Promise<{ ok: boolean; message: string }> {
-    // Check if native StoreKit / Google Play Billing bridge is injected on window
-    const win = window as unknown as {
-      OpalNativeBilling?: { purchase: (sku: string) => Promise<boolean> };
-    };
-    if (win.OpalNativeBilling) {
-      const success = await win.OpalNativeBilling.purchase(this.productId);
-      return {
-        ok: success,
-        message: success ? 'Master Lapidary Pass Unlocked!' : 'Purchase cancelled.'
-      };
+  async fetchProduct(): Promise<{ available: boolean; id: string; displayPrice: string }> {
+    if (isNativeIos()) {
+      try {
+        const info = await StoreKit.getProduct({ productId: this.productId });
+        return {
+          available: Boolean(info.available),
+          id: info.id || this.productId,
+          displayPrice: info.displayPrice || this.priceDisplay
+        };
+      } catch {
+        return { available: false, id: this.productId, displayPrice: this.priceDisplay };
+      }
     }
-
-    // Local / Web Preview Sandbox confirmation
-    await new Promise((r) => setTimeout(r, 450));
     return {
-      ok: true,
-      message: 'Master Lapidary Pass Unlocked (Sandbox Preview Mode)!'
+      available: isQaMock(),
+      id: this.productId,
+      displayPrice: this.priceDisplay
     };
   },
 
-  async restorePurchases(currentOwned: boolean): Promise<{ restored: boolean }> {
-    const win = window as unknown as {
-      OpalNativeBilling?: { restore: () => Promise<boolean> };
-    };
-    if (win.OpalNativeBilling) {
-      const ok = await win.OpalNativeBilling.restore();
-      return { restored: ok };
+  async checkEntitlement(): Promise<boolean> {
+    if (isNativeIos()) {
+      try {
+        const res = await StoreKit.getEntitlements();
+        return Array.isArray(res.entitledProductIds) && res.entitledProductIds.includes(this.productId);
+      } catch {
+        return false;
+      }
     }
-    await new Promise((r) => setTimeout(r, 350));
+    return false;
+  },
+
+  listenEntitlementUpdates(cb: (owned: boolean) => void): void {
+    if (!isNativeIos()) return;
+    void StoreKit.addListener('entitlementUpdated', (data) => {
+      if (Array.isArray(data.entitledProductIds) && data.entitledProductIds.includes(this.productId)) {
+        cb(true);
+      }
+    }).catch(() => undefined);
+  },
+
+  async purchaseMasterPass(): Promise<{ ok: boolean; message: string }> {
+    if (isNativeIos()) {
+      try {
+        const res = await StoreKit.purchase({ productId: this.productId });
+        if (res.status === 'purchased') {
+          return { ok: true, message: 'Master Lapidary Pass Unlocked!' };
+        }
+        if (res.status === 'pending') {
+          return { ok: false, message: 'Purchase pending approval.' };
+        }
+        return { ok: false, message: '' };
+      } catch (e) {
+        return { ok: false, message: e instanceof Error ? e.message : String(e) };
+      }
+    }
+
+    if (isQaMock()) {
+      return {
+        ok: true,
+        message: 'Master Lapidary Pass Unlocked (QA Mock)!'
+      };
+    }
+
+    return {
+      ok: false,
+      message: 'Purchases are available in the iOS App Store app.'
+    };
+  },
+
+  async restorePurchases(currentOwned: boolean): Promise<{ restored: boolean; message?: string }> {
+    if (isNativeIos()) {
+      try {
+        const res = await StoreKit.restorePurchases();
+        const ok = Array.isArray(res.entitledProductIds) && res.entitledProductIds.includes(this.productId);
+        return { restored: ok };
+      } catch (e) {
+        return { restored: false, message: e instanceof Error ? e.message : String(e) };
+      }
+    }
+    if (isQaMock()) {
+      return { restored: true };
+    }
     return { restored: currentOwned };
   }
 };

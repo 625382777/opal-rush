@@ -1,15 +1,6 @@
 name: Build & Publish iOS to App Store Connect
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/mobile-release.yml
-      - ios/**
-      - src/**
-      - package.json
-      - capacitor.config.json
   workflow_dispatch:
     inputs:
       upload_to_app_store:
